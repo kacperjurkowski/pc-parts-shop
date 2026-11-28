@@ -38,3 +38,23 @@ DB_NAME=sklep_pc
 ```
 
 Plik **.env** jest wykluczony z repozytorium (`.gitignore`) i nie powinien być publikowany.
+
+
+### Uruchomienie backendu
+
+W folderze 'backend' wykonaj:
+
+```bash
+uvicorn main:app --reload
+```
+
+Po uruchomieniu serwer jest dostępny pod adresem **http://127.0.0.1:8000**.
+
+### Dokumentacja API
+
+FastAPI automatycznie generuje dokumentację wszystkich endpointów:
+
+- **Swagger UI:** http://127.0.0.1:8000/docs – lista endpointów z możliwością ich testowania (przycisk „Try it out”).
+- **ReDoc:** http://127.0.0.1:8000/redoc – ta sama dokumentacja w formie do czytania.
+
+Dokumentacja jest dostępna tylko wtedy, gdy serwer jest uruchomiony.
