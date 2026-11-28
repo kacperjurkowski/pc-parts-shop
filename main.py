@@ -1,20 +1,7 @@
 from fastapi import FastAPI
-from db import get_connection
+from routers import produkty, koszyk, zamowienia
 
-app = FastAPI()     #Tworzenie obiektu w pamięci
-
-@app.get("/produkty")               #@app.get / @app.post / @app.put / @app.delete
-def lista_produktow():
-    polaczenie = get_connection()
-    kursor = polaczenie.cursor(dictionary=True)
-    kursor.execute("""
-        SELECT p.produktID, p.nazwa, t.rodzaj AS typ, p.cena, p.dostepnosc
-        FROM Produkt p
-        JOIN Typ t ON t.typID = p.typID
-        WHERE p.is_active = TRUE
-        ORDER BY p.nazwa
-    """)
-    produkty = kursor.fetchall()
-    kursor.close()
-    polaczenie.close()
-    return produkty
+app = FastAPI()     #Tworzenie obiektu w pamięci  
+app.include_router(produkty.router)     #Połączenie backend z produkty.py
+app.include_router(koszyk.router)       #Połączenie backend z koszyk.py
+app.include_router(zamowienia.router)   #Połączenie backedn z zamowienia.py

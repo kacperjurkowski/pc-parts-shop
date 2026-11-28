@@ -56,7 +56,7 @@ CREATE TABLE PozycjaZamowienia (
     pozycjaZamowieniaID int PRIMARY KEY AUTO_INCREMENT,                 -- klucz główny pozycjaZamowieniaID
     zamowienieID int NOT NULL,                                          -- klucz obcy zamowienieID z tabeli Zamowienie 
     produktID int NOT NULL,                                             -- klucz obcy produktID z tabeli Produkt 
-    cena DECIMAL(10,2),                                                 -- cena decimal (cena z dokładnością do groszy), pusta w koszyku, uzupełniana przy złożeniu zamówienia
+    cena DECIMAL(10,2),                                                 -- cena decimal (cena z dokładnością do groszy), pusta w koszyku, uzupełniana przy złożeniu zamówienia, zostaje zamrożona w razie zmiany ceny produktu
     ilosc int NOT NULL,                                                 -- ilosc int
     UNIQUE(zamowienieID, produktID),                                    -- produkt występuje w danym zamówieniu najwyżej raz (liczbę sztuk mówi ilosc)
     CHECK(cena IS NULL OR cena > 0),                                    -- tylko cena pusta lub > 0
