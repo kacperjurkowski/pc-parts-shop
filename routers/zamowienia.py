@@ -1,8 +1,151 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
+from typing import Literal    
+from pydantic import BaseModel                  
 from db import get_connection
 
-router = APIRouter(prefix="/zamowienia", tags=["Zamówienia"])
+router = APIRouter(prefix="/zamowienia", tags=["Zamówienia"])      
 
-# @router.get("/{uzytkownikID}")
-# def pobierz_koszyk(uzytkownik: int):
-#     return
+# --- modele danych wejściowych ---
+class ZmienStatus(BaseModel):
+    status: Literal["nowe", "opłacone", "wysłane", "dostarczone", "anulowane"]      #Literal dopuszcza tylko wymienione wartości
+
+
+@router.post("/{uzytkownikID}", summary="Składanie zamówienia")
+def skladanie_zamowienia(uzytkownikID: int):
+    """Zamienia koszyk użytkownika w zamówienie: zmniejsza stany magazynowe, zapisuje ceny z chwili zakupu i ustawia status 'nowe' z datą złożenia. Zwraca 400, gdy koszyk jest pusty, i 409 z nazwą produktu, gdy brakuje towaru."""
+
+    polaczenie = get_connection()
+    kursor = polaczenie.cursor(dictionary=True)
+
+    kursor.execute("""
+    SELECT z.zamowienieID, pz.produktID, pz.ilosc, p.nazwa
+    FROM Zamowienie z
+    JOIN PozycjaZamowienia pz ON pz.zamowienieID = z.zamowienieID
+    JOIN Produkt p ON p.produktID = pz.produktID
+    WHERE z.uzytkownikID = %s AND z.status = 'koszyk'
+    """,(uzytkownikID,))
+    pozycje = kursor.fetchall()
+
+    if not pozycje:
+        kursor.close()
+        polaczenie.close()
+        raise HTTPException(status_code=400, detail="Koszyk jest pusty")
+
+    zamowienieID = pozycje[0]["zamowienieID"]
+
+    for pozycja in pozycje:
+        kursor.execute("""
+            UPDATE Produkt
+            SET dostepnosc = dostepnosc - %s
+            WHERE produktID = %s AND dostepnosc >= %s
+        """,(pozycja["ilosc"], pozycja["produktID"], pozycja["ilosc"]))
+        
+        if kursor.rowcount == 0:
+            polaczenie.rollback()
+            kursor.close()
+            polaczenie.close()
+            raise HTTPException(status_code=409, detail=f"Brak towaru: {pozycja['nazwa']}")
+
+    kursor.execute("""
+        UPDATE PozycjaZamowienia pz
+        JOIN Produkt p ON p.produktID = pz.produktID
+        SET pz.cena = p.cena
+        WHERE pz.zamowienieID = %s
+    """,(zamowienieID,))
+
+    kursor.execute("""
+        UPDATE Zamowienie
+        SET status = 'nowe', data_zlozenia = NOW()
+        WHERE zamowienieID = %s
+    """,(zamowienieID,))
+
+    polaczenie.commit()
+    kursor.close()
+    polaczenie.close()
+    return {"zamowienieID": zamowienieID, "status": "nowe"}
+
+@router.get("/{uzytkownikID}/{zamowienieID}", summary="Lista zamówień klienta")
+def lista_zamowien(uzytkownikID: int):
+    """cos tam cos tam"""
+    
+    polaczenie = get_connection()
+    kursor = polaczenie.cursor(dictionary=True)
+
+    kursor.execute("""
+        SELECT * FROM v_wartosc_zamowien
+        WHERE uzytkownikID = %s
+        ORDER BY data_zlozenia DESC
+    """,(uzytkownikID,))
+
+    lista = kursor.fetchall()
+
+    kursor.close()
+    polaczenie.close()
+    return lista
+
+@router.get("/{uzytkownikID}", summary="Szczegóły zamówienia")
+def szczegoly_zamowienia(uzytkownikID: int, zamowienieID: int):
+    """Zwraca pozycje zamówienia z ilością i ceną z chwili zakupu. Zwraca 404, gdy zamówienie nie istnieje, należy do innego użytkownika albo jest koszykiem."""
+    
+    polaczenie = get_connection()
+    kursor = polaczenie.cursor(dictionary=True)
+
+    kursor.execute("""
+        SELECT p.nazwa, pz.ilosc, pz.cena, pz.ilosc * pz.cena AS wartosc
+        FROM PozycjaZamowienia pz
+        JOIN Zamowienie z ON z.zamowienieID = pz.zamowienieID
+        JOIN Produkt p ON p.produktID = pz.produktID
+        WHERE z.zamowienieID = %s AND z.uzytkownikID = %s AND z.status <> 'koszyk'
+    """,(zamowienieID, uzytkownikID))
+
+    pozycje  = kursor.fetchall()
+
+    if not pozycje:
+        kursor.close()
+        polaczenie.close()
+        raise HTTPException(status_code=404, detail="Nie znaleziono zamówienia")
+    
+    kursor.close()
+    polaczenie.close()
+    return pozycje 
+
+@router.put("/{zamowienieID}/status", summary="Zmiana statusu zamówienia")
+def zmiana_statusu(zamowienieID: int, dane: ZmienStatus):
+    """Zmienia status złożonego zamówienia przez procedurę zmien_status_zamowienia. Przy anulowaniu zwraca zamówione sztuki na stan magazynowy. Zwraca 404, gdy zamówienie nie istnieje lub jest koszykiem, i 409, gdy zamówienie jest już dostarczone albo anulowane."""
+    polaczenie = get_connection()
+    kursor = polaczenie.cursor(dictionary=True)
+
+    kursor.execute("""
+        SELECT status 
+        FROM Zamowienie 
+        WHERE zamowienieID = %s 
+    """,(zamowienieID,))
+
+    zamowienie = kursor.fetchone()
+
+    if zamowienie is None or zamowienie["status"] == "koszyk":
+        kursor.close()
+        polaczenie.close()
+        raise HTTPException(status_code=404, detail="Nie znaleziono zamówienia")
+
+    if zamowienie["status"] in ("dostarczone", "anulowane"):
+        kursor.close()
+        polaczenie.close()
+        raise HTTPException(status_code=409, detail="Nie można zmienić statusu")
+
+    if dane.status == "anulowane":
+        kursor.execute("""
+            UPDATE Produkt p
+            JOIN PozycjaZamowienia pz ON pz.produktID = p.produktID
+            SET p.dostepnosc = p.dostepnosc + pz.ilosc
+            WHERE pz.zamowienieID = %s
+        """,(zamowienieID,))
+
+    kursor.execute("""
+        CALL zmien_status_zamowienia(%s, %s)
+    """,(zamowienieID, dane.status))
+
+    polaczenie.commit()            
+    kursor.close()
+    polaczenie.close()
+    return {"zamowienieID": zamowienieID, "status": dane.status}

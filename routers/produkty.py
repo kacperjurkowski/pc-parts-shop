@@ -27,13 +27,15 @@ def jeden_produkt(produktID: int):
 
     polaczenie = get_connection()
     kursor = polaczenie.cursor(dictionary=True)
+
     kursor.execute("""
         SELECT p.produktID, p.nazwa, t.rodzaj AS typ, p.cena, p.dostepnosc
         FROM Produkt p
         JOIN Typ t
         USING(typID)
         WHERE p.is_active = TRUE AND p.produktID = %s
-    """, (produktID,))                  #Krotka, pojedynczy wiersz danych                      
+    """, (produktID,))                  #Krotka, pojedynczy wiersz danych     
+                     
     produkt = kursor.fetchone()
     kursor.close()
     polaczenie.close()

@@ -82,10 +82,10 @@ def zmien_ilosc(uzytkownikID: int, produktID: int, dane: ZmienIlosc):
     kursor = polaczenie.cursor(dictionary=True)
 
     kursor.execute("""
-    SELECT pz.pozycjaZamowieniaID
-    FROM PozycjaZamowienia pz
-    JOIN Zamowienie z ON z.zamowienieID = pz.zamowienieID
-    WHERE z.uzytkownikID = %s AND z.status = 'koszyk' AND pz.produktID = %s
+        SELECT pz.pozycjaZamowieniaID
+        FROM PozycjaZamowienia pz
+        JOIN Zamowienie z ON z.zamowienieID = pz.zamowienieID
+        WHERE z.uzytkownikID = %s AND z.status = 'koszyk' AND pz.produktID = %s
     """, (uzytkownikID, produktID))
     pozycja = kursor.fetchone()
 
@@ -95,9 +95,9 @@ def zmien_ilosc(uzytkownikID: int, produktID: int, dane: ZmienIlosc):
         raise HTTPException(status_code=404, detail="Produktu nie ma w koszyku")
 
     kursor.execute("""
-    UPDATE PozycjaZamowienia 
-    SET ilosc = %s
-    WHERE pozycjaZamowieniaID = %s
+        UPDATE PozycjaZamowienia 
+        SET ilosc = %s
+        WHERE pozycjaZamowieniaID = %s
     """, (dane.ilosc, pozycja["pozycjaZamowieniaID"]))
 
     polaczenie.commit()
@@ -113,10 +113,10 @@ def usun_z_koszyka(uzytkownikID: int, produktID: int):
     kursor = polaczenie.cursor(dictionary=True)
 
     kursor.execute("""
-    SELECT pz.pozycjaZamowieniaID
-    FROM PozycjaZamowienia pz
-    JOIN Zamowienie z ON z.zamowienieID = pz.zamowienieID
-    WHERE z.uzytkownikID = %s AND z.status = 'koszyk' AND pz.produktID = %s
+        SELECT pz.pozycjaZamowieniaID
+        FROM PozycjaZamowienia pz
+        JOIN Zamowienie z ON z.zamowienieID = pz.zamowienieID
+        WHERE z.uzytkownikID = %s AND z.status = 'koszyk' AND pz.produktID = %s
     """, (uzytkownikID, produktID))
     pozycja = kursor.fetchone()
 
@@ -126,8 +126,8 @@ def usun_z_koszyka(uzytkownikID: int, produktID: int):
         raise HTTPException(status_code=404, detail="Produktu nie ma w koszyku")
     
     kursor.execute("""
-    DELETE FROM PozycjaZamowienia
-    WHERE pozycjaZamowieniaID = %s
+        DELETE FROM PozycjaZamowienia
+        WHERE pozycjaZamowieniaID = %s
     """, (pozycja["pozycjaZamowieniaID"],))
 
     polaczenie.commit()
