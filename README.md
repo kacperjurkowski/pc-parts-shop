@@ -50,7 +50,7 @@ uvicorn main:app --reload
 
 Po uruchomieniu serwer jest dostępny pod adresem **http://127.0.0.1:8000**.
 
-### Dokumentacja API
+## Dokumentacja API
 
 FastAPI automatycznie generuje dokumentację wszystkich endpointów:
 
@@ -58,3 +58,27 @@ FastAPI automatycznie generuje dokumentację wszystkich endpointów:
 - **ReDoc:** http://127.0.0.1:8000/redoc – ta sama dokumentacja w formie do czytania.
 
 Dokumentacja jest dostępna tylko wtedy, gdy serwer jest uruchomiony.
+
+
+### Kolejność uruchamiania plików bazy sklep_pc
+
+Pliki znajdują się w folderze `database/`. Uruchom je w MySQL Workbench w tej kolejności:
+
+| Krok | Plik | Co tworzy |
+|---|---|---|
+| 1 | `schema.sql` | bazę `sklep_pc` i wszystkie tabele |
+| 2 | `02_views_procedures.sql` | widok `v_wartosc_zamowien` i procedurę `zmien_status_zamowienia` |
+| 3 | `seed.sql` | dane testowe |
+
+Kolejność ma znaczenie: widok, procedura i dane testowe odwołują się do tabel, więc `schema.sql` musi być pierwszy.
+
+### Reset bazy do stanu początkowego
+
+Przed ponownym testowaniem usuń bazę i uruchom pliki od nowa:
+
+```bash
+DROP DATABASE sklep_pc;
+```
+
+Następnie wykonaj kroki 1–3. Samo ponowne uruchomienie `schema.sql` nie wystarczy, bo tabele już istnieją.
+
