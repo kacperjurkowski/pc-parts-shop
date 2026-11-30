@@ -74,7 +74,7 @@ uvicorn main:app --reload
 
 Po uruchomieniu serwer jest dostępny pod adresem **http://127.0.0.1:8000**. Flaga `--reload` automatycznie przeładowuje serwer po zapisaniu zmian w kodzie.
 
-## Dokumentacja API
+## 4. Dokumentacja API
 
 FastAPI automatycznie generuje dokumentację wszystkich endpointów:
 
