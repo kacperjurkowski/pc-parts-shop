@@ -64,9 +64,9 @@ def skladanie_zamowienia(uzytkownikID: int):
     polaczenie.close()
     return {"zamowienieID": zamowienieID, "status": "nowe"}
 
-@router.get("/{uzytkownikID}/{zamowienieID}", summary="Lista zamówień klienta")
+@router.get("/{uzytkownikID}", summary="Lista zamówień klienta")
 def lista_zamowien(uzytkownikID: int):
-    """cos tam cos tam"""
+    """Zwraca złożone zamówienia użytkownika z datą złożenia, statusem i łączną wartością z widoku v_wartosc_zamowien, od najnowszego. Gdy użytkownik nie ma zamówień, zwraca pustą listę."""
     
     polaczenie = get_connection()
     kursor = polaczenie.cursor(dictionary=True)
