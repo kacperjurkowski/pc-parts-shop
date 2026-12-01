@@ -8,4 +8,4 @@ app.include_router(zamowienia.router)   #Połączenie backedn z zamowienia.py
 app.include_router(raporty.router)      #Połączenie backedn z raporty.py
 app.include_router(admin.router)        #Połączenie backedn z admin.py
 app.include_router(opinie.router)       #Połączenie backend z opinie.py
-app.include_router(auth.router)      #Połączenie backedn z auth.py
+app.include_router(auth.router)         #Połączenie backedn z auth.py
