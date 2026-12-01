@@ -97,3 +97,45 @@ VALUES
     (12, 3,  6, 1),
     (13, 3,  7, 1),
     (14, 3, 13, 1);
+
+    INSERT INTO Opinia (opiniaID, uzytkownikID, produktID, tekst, ocena, created_at) -- Wstawianie danych dla tabeli Opinia
+VALUES
+    (1, 2, 13, 'Bardzo szybki dysk NVMe, temperatury w normie.', 5, '2026-09-08 14:15:00'),
+    (2, 3, 13, 'Świetna wydajność w grach i przy montażu wideo.', 5, '2026-09-15 19:20:00'),
+    (3, 6, 13, 'Drogi, ale wart swojej ceny.', 4, '2026-11-13 10:05:00'),
+    (4, 2,  7, 'Bez problemu działają na profilu EXPO 6000 MHz.', 5, '2026-09-09 11:30:00'),
+    (5, 3,  1, 'Idealny procesor do gier w tej cenie, niskie temperatury.', 5, '2026-09-16 18:00:00'),
+    (6, 7, 15, 'Nadal daje radę na AM4.', 4, '2025-11-26 20:10:00');
+
+INSERT INTO SpecyfikacjaProcesor (procesorID, produktID, socket, liczbaRdzeni, typRAM, tdp) -- Wstawianie danych dla tabeli SpecyfikacjaProcesor
+VALUES
+    (1,  1, 'AM5',     6,  'DDR5', 65),
+    (2,  2, 'AM5',     8,  'DDR5', 120),
+    (3,  3, 'LGA1700', 10, 'DDR4', 65),
+    (4, 15, 'AM4',     6,  'DDR4', 65);
+
+INSERT INTO SpecyfikacjaPlyty (plytaID, produktID, socket, typRAM, format, typInterfejsuDysku) -- Wstawianie danych dla tabeli SpecyfikacjaPlyty
+VALUES
+    (1, 4, 'AM5',     'DDR5', 'ATX', 'M.2 NVMe'),
+    (2, 5, 'AM5',     'DDR5', 'ATX', 'M.2 NVMe'),
+    (3, 6, 'LGA1700', 'DDR4', 'ATX', 'M.2 NVMe');
+
+INSERT INTO SpecyfikacjaRAM (ramID, produktID, typRAM, pojemnosc, taktowanie) -- Wstawianie danych dla tabeli SpecyfikacjaRAM
+VALUES
+    (1, 7, 'DDR5', 32, 6000),
+    (2, 8, 'DDR4', 16, 3200);
+
+INSERT INTO SpecyfikacjaKartyGraficznej (kartaGraficznaID, produktID, pamiecVRAM, ukladGraficzny, tdp) -- Wstawianie danych dla tabeli SpecyfikacjaKartyGraficznej
+VALUES
+    (1,  9, 12, 'GeForce RTX 4070 SUPER', 220),
+    (2, 10, 16, 'Radeon RX 7800 XT',      263);
+
+INSERT INTO SpecyfikacjaZasilacza (zasilaczID, produktID, moc, certyfikat) -- Wstawianie danych dla tabeli SpecyfikacjaZasilacza
+VALUES
+    (1, 11, 750, '80 Plus Gold'),
+    (2, 12, 550, '80 Plus Gold');
+
+INSERT INTO SpecyfikacjaDysku (dyskID, produktID, typInterfejsuDysku, pojemnosc, predkoscOdczytu) -- Wstawianie danych dla tabeli SpecyfikacjaDysku
+VALUES
+    (1, 13, 'M.2 NVMe', 2000, 7450),
+    (2, 14, 'SATA III', 1000, 560);
