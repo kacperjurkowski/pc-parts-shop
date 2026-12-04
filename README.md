@@ -40,6 +40,27 @@ DROP DATABASE sklep_pc;
 
 Następnie wykonaj kroki 1–3. Samo ponowne uruchomienie `schema.sql` nie wystarczy, bo tabele już istnieją.
 
+### Konta testowe
+
+Poniżej fragment danych testowych z tabeli `Uzytkownik`, które pozwalają przetestować logowanie i role. Pełny zestaw danych testowych zostanie wygenerowany zgodnie z wymaganiami etapu 2, więc lista kont może się zmienić.
+
+Wszystkie konta mają hasło `Haslo1234`.
+
+| uzytkownikID | rola | imie | nazwisko | email | is_active |
+|---|---|---|---|---|---|
+| 1 | klient | Bartosz | Starkowski | bartosz.starkowski@example.com | TRUE |
+| 2 | klient | Patryk | Małecki | mallecckii@example.com | TRUE |
+| 3 | klient | Tomasz | Chmurowski | tomeczek.chmurka@example.com | TRUE |
+| 4 | administrator | Kacper | Jurkowski | kacper.jurkowski122@example.com | TRUE |
+| 5 | administrator | Mateusz | Woźniak | mati_wozniak67@example.com | TRUE |
+| 6 | klient | Wiktor | Marcinek | raptoressa@example.com | TRUE |
+| 7 | klient | Patryk | Talerz | liczbapido@example.com | FALSE |
+| 8 | klient | Kuba | Cebula | superautomamy@example.com | TRUE |
+| 9 | klient | Igor | Romanowski | igorrecky@example.com | TRUE |
+| 10 | klient | Hubert | Eldorado | huber.eldorado7@example.com | FALSE |
+
+Pominięto kolumny `haslo_hash`, `telefon` i `created_at`, bo nie są potrzebne do logowania. Pełne dane znajdują się w `seed.sql`.
+
 ## 3. Uruchomienie backendu
 
 ### Instalacja bibliotek Pythona
