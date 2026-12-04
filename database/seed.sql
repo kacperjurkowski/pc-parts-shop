@@ -1,15 +1,15 @@
 INSERT INTO Uzytkownik (uzytkownikID, rola, imie, nazwisko, email, haslo_hash, telefon, is_active, created_at) -- Wstawianie danych dla tabeli Uzytkownik
 VALUES
-    (1, 'klient', 'Bartosz', 'Starkowski', 'bartosz.starkowski@example.com', 'hash_testowy_1', '595 404 129', TRUE, '2026-11-12 21:26:00'),
-    (2, 'klient', 'Patryk', 'Małecki', 'mallecckii@example.com', 'hash_testowy_2', '566 322 814', TRUE, '2025-06-11 13:22:00'),
-    (3, 'klient', 'Tomasz', 'Chmurowski', 'tomeczek.chmurka@example.com', 'hash_testowy_3', '342 424 546', TRUE, '2025-04-26 09:47:00'),
-    (4, 'administrator', 'Kacper', 'Jurkowski', 'kacper.jurkowski122@example.com', 'hash_testowy_4', '424 123 553', TRUE, '2025-10-10 14:18:00'),
-    (5, 'administrator', 'Mateusz', 'Woźniak', 'mati_wozniak67@example.com', 'hash_testowy_5', '755 123 424', TRUE, '2025-10-10 14:16:00'),
-    (6, 'klient', 'Wiktor', 'Marcinek', 'raptoressa@example.com', 'hash_testowy_6', '123 456 789', TRUE, '2026-11-12 01:42:00'),
-    (7, 'klient', 'Patryk', 'Talerz', 'liczbapido@example.com', 'hash_testowy_7', '222 444 555', FALSE, '2025-01-01 02:26:00'),
-    (8, 'klient', 'Kuba', 'Cebula', 'superautomamy@example.com', 'hash_testowy_8', '222 222 221', TRUE, '2026-01-29 05:23:00'),
-    (9, 'klient', 'Igor', 'Romanowski', 'igorrecky@example.com', 'hash_testowy_9', '482 492 411', TRUE, '2025-07-07 06:17:00'),
-    (10, 'klient', 'Hubert', 'Eldorado', 'huber.eldorado7@example.com', 'hash_testowy_10', '876 455 681', FALSE, '2025-05-25 16:38:00');
+    (1, 'klient', 'Bartosz', 'Starkowski', 'bartosz.starkowski@example.com', '$2b$12$B340N6SXq/iIHuPOXKshQ.tEnasd9SLoql19nO8c8T2txyou8rWU.', '595 404 129', TRUE, '2026-11-12 21:26:00'),
+    (2, 'klient', 'Patryk', 'Małecki', 'mallecckii@example.com', '$2b$12$TubNtakeJfE2nieKV0LRlOwyM4CiWCk2K32LS1zaYqkfZDrGTSxU6', '566 322 814', TRUE, '2025-06-11 13:22:00'),
+    (3, 'klient', 'Tomasz', 'Chmurowski', 'tomeczek.chmurka@example.com', '$2b$12$w6pxcdG3rP61abbCf3.KauHSsKPaFi8KnT2R5OxdcPDdh45WVNFyi', '342 424 546', TRUE, '2025-04-26 09:47:00'),
+    (4, 'administrator', 'Kacper', 'Jurkowski', 'kacper.jurkowski122@example.com', '$2b$12$5aOwtGcRSkuKogEQyRxLsuDmkk4LF7ufU0EhzJIQbqJjwot6vDw5y', '424 123 553', TRUE, '2025-10-10 14:18:00'),
+    (5, 'administrator', 'Mateusz', 'Woźniak', 'mati_wozniak67@example.com', '$2b$12$9073uOULKl3gnwaOIDPAcu2DbVm3xS3frDpRMcxNcS5d5XwCtkaDy', '755 123 424', TRUE, '2025-10-10 14:16:00'),
+    (6, 'klient', 'Wiktor', 'Marcinek', 'raptoressa@example.com', '$2b$12$BSFeU6qkI8euDDkHZzxoo.8CQFmmsifBJ1urd//.YlsndXs2YUZ4e', '123 456 789', TRUE, '2026-11-12 01:42:00'),
+    (7, 'klient', 'Patryk', 'Talerz', 'liczbapido@example.com', '$2b$12$O01vLJts93Dr/P9L4cUMleEY7QYNZVDNdAdz42oorsKXSlZ/lyf56', '222 444 555', FALSE, '2025-01-01 02:26:00'),
+    (8, 'klient', 'Kuba', 'Cebula', 'superautomamy@example.com', '$2b$12$yQxrVCVPVL136tHIGpGdauQ6v0tjH52zlDZcLyt6H9ztR7Oi.OJSu', '222 222 221', TRUE, '2026-01-29 05:23:00'),
+    (9, 'klient', 'Igor', 'Romanowski', 'igorrecky@example.com', '$2b$12$HVpAym5cTPrTfxFQVHLGqeaZ/eeNUqIsNG6nytkEE8CAFRsG5RBOS', '482 492 411', TRUE, '2025-07-07 06:17:00'),
+    (10, 'klient', 'Hubert', 'Eldorado', 'huber.eldorado7@example.com', '$2b$12$7plFx8uOAxclzhLHj89z5eovNbVUg/Z5A.W5cZpxGfU/oL.liJcbq', '876 455 681', FALSE, '2025-05-25 16:38:00');
 
 INSERT INTO Zamowienie (zamowienieID, uzytkownikID, status, data_zlozenia, created_at, updated_at)             -- Wstawianie danych dla tabeli Zamowienie
 VALUES

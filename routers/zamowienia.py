@@ -83,7 +83,7 @@ def lista_zamowien(uzytkownikID: int):
     polaczenie.close()
     return lista
 
-@router.get("/{uzytkownikID}", summary="Szczegóły zamówienia")
+@router.get("/{uzytkownikID}/{zamowienieID}", summary="Szczegóły zamówienia")
 def szczegoly_zamowienia(uzytkownikID: int, zamowienieID: int):
     """Zwraca pozycje zamówienia z ilością i ceną z chwili zakupu. Zwraca 404, gdy zamówienie nie istnieje, należy do innego użytkownika albo jest koszykiem."""
     
