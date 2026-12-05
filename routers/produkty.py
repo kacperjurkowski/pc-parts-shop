@@ -12,7 +12,7 @@ SORTOWANIE = {
 }
 
 # --- endpointy ---
-@router.get("", summary="Lista aktwynych produktów z filtrami")               #@app.get (Select) / @app.post (Insert) / @app.put (Update) / @app.delete (Delete)
+@router.get("", summary="Lista aktywnych produktów z filtrami")               #@app.get (Select) / @app.post (Insert) / @app.put (Update) / @app.delete (Delete)
 def lista_produktow(typ: str | None = None, cena_min: float | None = None, cena_max: float | None = None, sortuj: Literal["nazwa", "cena_rosnaco", "cena_malejaco"] = "nazwa",):
     """Zwraca aktywne produkty z typem, ceną i dostępnością. Opcjonalnie filtruje po typie i zakresie ceny oraz sortuje po nazwie lub cenie. Bez parametrów zwraca wszystkie aktywne produkty po nazwie. Zwraca 400, gdy cena_min jest większa niż cena_max."""
     

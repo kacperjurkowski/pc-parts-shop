@@ -37,7 +37,7 @@ def pobierz_koszyk(uzytkownikID: int):
 
 @router.post("/{uzytkownikID}/pozycje", summary="Dodaj produkt do koszyka")
 def dodaj_do_koszyka(uzytkownikID: int, dane: DodajDoKoszyka):
-    """Dodaje produkt do koszyka użytkownika. Gdy użytkownik nie ma koszyka, tworzy zamówienie ze statusem 'koszyk'. Gdy produkt już jest w koszyku, zwiększa jego ilość. Zwraca 404, gdy użytkownik albo produkt nie istnieje lub został wycofany i 403, gdy konto jest dezaktywowane.."""
+    """Dodaje produkt do koszyka użytkownika. Gdy użytkownik nie ma koszyka, tworzy zamówienie ze statusem 'koszyk'. Gdy produkt już jest w koszyku, zwiększa jego ilość. Zwraca 404, gdy użytkownik albo produkt nie istnieje lub został wycofany i 403, gdy konto jest dezaktywowane."""
 
     polaczenie = get_connection()
     kursor = polaczenie.cursor(dictionary=True)
