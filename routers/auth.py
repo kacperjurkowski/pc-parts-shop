@@ -19,11 +19,11 @@ class Logowanie(BaseModel):
     haslo: str = Field(max_length=72)
 
 # --- endpointy ---
-@router.post("/rejestracja", summary="Rejestracja użytkownika")
+@router.post("/rejestracja", summary="Zarejestruj użytkownika")
 def rejestracja(dane: Rejestracja):
     """Zakłada konto użytkownika. Hasło zapisuje wyłącznie jako skrót bcrypt, a rola jest zawsze 'klient'. Zwraca 409, gdy konto z tym adresem e-mail już istnieje."""
 
-    haslo_hash = bcrypt.hashpw(dane.haslo.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")        #brycpt działa na bajtach. Wyniki z powrotem na tekst
+    haslo_hash = bcrypt.hashpw(dane.haslo.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")        #bcrypt działa na bajtach. Wyniki z powrotem na tekst
 
     polaczenie = get_connection()
     kursor = polaczenie.cursor(dictionary=True)
@@ -44,9 +44,9 @@ def rejestracja(dane: Rejestracja):
     polaczenie.close()
     return {"uzytkownikID": uzytkownikID, "email": dane.email, "rola": "klient"}
 
-@router.post("/logowanie", summary="Logowanie użytkownika")
+@router.post("/logowanie", summary="Zaloguj użytkownika")
 def logowanie(dane: Logowanie):
-    """Sprawdza e-mail i hasło (bcrypt) i zwraca ID oraz rolę użytkownika. Zwraca 401  i ten sam komunikat przy błędnym e-mailu lub haśle i 403, gdy konto jest dezaktywowane."""
+    """Sprawdza e-mail i hasło (bcrypt) i zwraca ID oraz rolę użytkownika. Zwraca 401 i ten sam komunikat przy błędnym e-mailu lub haśle i 403, gdy konto jest dezaktywowane."""
 
     polaczenie = get_connection()
     kursor = polaczenie.cursor(dictionary=True)

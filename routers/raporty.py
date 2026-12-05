@@ -6,7 +6,7 @@ router = APIRouter(prefix="/raporty", tags=["Raporty"])
 # --- endpointy ---
 @router.get("/bestsellery", summary="Najlepiej sprzedające się produkty")
 def bestsellery():
-    """Zwraca 5 produktów z największą liczbą sprzedanych sztuk wraz z typem. Pomija koszyki i anulowane zamówienia. Przy remisie decyduje kolejność alfabetyczna nazwy."""              #UZPEŁNIJ
+    """Zwraca 5 produktów z największą liczbą sprzedanych sztuk wraz z typem. Pomija koszyki i anulowane zamówienia. Przy remisie decyduje kolejność alfabetyczna nazwy."""
 
     polaczenie = get_connection()
     kursor = polaczenie.cursor(dictionary=True)

@@ -45,9 +45,9 @@ def sprawdz_administratora(uzytkownikID: int):
         raise HTTPException(status_code=403, detail="Brak uprawnień administratora")
 
 # --- endpointy ---
-@router.get("/produkty/niski-stan", summary="Niski stan produktu")
+@router.get("/produkty/niski-stan", summary="Produkty z niskim stanem magazynowym")
 def niski_stan(uzytkownikID: int, prog: int=5):
-    """Zwraca aktywne produkty, których dostępność jest mniejsza niż prog = 5, od najmniejszego stanu. Wycofane produkty są pomijane. Gdy wszystkich produktów jest dość, zwraca pustą listę."""
+    """Zwraca aktywne produkty, których dostępność jest mniejsza niż prog (domyślnie 5), od najmniejszego stanu. Wycofane produkty są pomijane. Gdy wszystkich produktów jest dość, zwraca pustą listę. Wymaga roli administratora, zwraca 403 dla klienta i 401 dla nieznanego użytkownika."""
 
     sprawdz_administratora(uzytkownikID)
     polaczenie = get_connection()
@@ -67,9 +67,9 @@ def niski_stan(uzytkownikID: int, prog: int=5):
     polaczenie.close()
     return lista
 
-@router.put("/produkty/{produktID}/wycofaj", summary="Wycofanie z oferty")
+@router.put("/produkty/{produktID}/wycofaj", summary="Wycofaj produkt z oferty")
 def wycofanie_produktu(produktID: int, uzytkownikID: int):
-    """Ustawia is_active = FALSE: produkt znika z katalogu i nie można go dodać do koszyka, ale zostaje w historii zamówień. Zwraca 404, gdy produkt nie istnieje, i 409, gdy jest już wycofany."""
+    """Ustawia is_active = FALSE: produkt znika z katalogu i nie można go dodać do koszyka, ale zostaje w historii zamówień. Zwraca 404, gdy produkt nie istnieje, i 409, gdy jest już wycofany. Wymaga roli administratora, zwraca 403 dla klienta i 401 dla nieznanego użytkownika."""
 
     sprawdz_administratora(uzytkownikID)
     polaczenie = get_connection()

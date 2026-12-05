@@ -14,7 +14,7 @@ class NowaKonfiguracja(BaseModel):
     pozycje: list[PozycjaZestawu] = Field(min_length=1)
 
 # --- endpointy ---
-@router.post("/{uzytkownikID}", summary="Generowanie tokenu zestawu podzespołów z konfiguratora")
+@router.post("/{uzytkownikID}", summary="Zapisz zestaw z konfiguratora")
 def generator_tokenu(uzytkownikID: int, dane: NowaKonfiguracja):
     """Zapisuje zestaw podzespołów użytkownika i generuje 8-znakowy token do udostępniania. Zwraca 404, gdy użytkownik lub któryś produkt nie istnieje albo produkt jest wycofany, 403, gdy konto jest dezaktywowane, i 400, gdy produkt powtarza się w zestawie."""
 
@@ -26,17 +26,17 @@ def generator_tokenu(uzytkownikID: int, dane: NowaKonfiguracja):
     kursor = polaczenie.cursor(dictionary=True)
 
     kursor.execute("""
-            SELECT is_active 
-            FROM Uzytkownik 
-            WHERE uzytkownikID = %s
-        """,(uzytkownikID,))
+        SELECT is_active 
+        FROM Uzytkownik 
+        WHERE uzytkownikID = %s
+    """,(uzytkownikID,))
     
     konto = kursor.fetchone()
 
     if konto is None:
-            kursor.close()
-            polaczenie.close()
-            raise HTTPException(status_code=404, detail="Nie znaleziono użytkownika")
+        kursor.close()
+        polaczenie.close()
+        raise HTTPException(status_code=404, detail="Nie znaleziono użytkownika")
     
     if not konto["is_active"]:
         kursor.close()
@@ -62,18 +62,18 @@ def generator_tokenu(uzytkownikID: int, dane: NowaKonfiguracja):
         VALUES (%s, %s)
     """,(uzytkownikID, token))
 
-    konifguracjaID = kursor.lastrowid
+    konfiguracjaID = kursor.lastrowid
 
     for pozycja in dane.pozycje:
         kursor.execute("""
             INSERT INTO PozycjaKonfiguracji (konfiguracjaID, produktID, ilosc)
             VALUES (%s, %s, %s)
-        """,(konifguracjaID, pozycja.produktID, pozycja.ilosc))
+        """,(konfiguracjaID, pozycja.produktID, pozycja.ilosc))
 
     polaczenie.commit()
     kursor.close()
     polaczenie.close()
-    return {"konfiguracjaID": konifguracjaID, "token": token}
+    return {"konfiguracjaID": konfiguracjaID, "token": token}
 
 @router.get("/token/{token}", summary="Podgląd zestawu po tokenie")
 def udostepnianie(token: str):  
@@ -114,23 +114,23 @@ def udostepnianie(token: str):
 
 @router.post("/{konfiguracjaID}/do-koszyka", summary="Dodaj zestaw do koszyka")
 def przenies_do_koszyka(konfiguracjaID: int, uzytkownikID: int):
-    """Dodaje aktywne produkty z zestawu do koszyka użytkownika. Tworzy koszyk, jeśli go nie ma lub zwiększa ilość produktów, które już w nim są. Produkty wycofane z oferty pomija i zwraca ich nazwy. Zwraca 404, gdy użytkownik lub zestaw nie istnieje i 403, gdy konto jest dezaktywowane."""
+    """Dodaje aktywne produkty z zestawu do koszyka użytkownika. Tworzy koszyk, jeśli go nie ma, i zwiększa ilość produktów, które już w nim są. Produkty wycofane z oferty pomija i zwraca ich nazwy. Zwraca 404, gdy użytkownik lub zestaw nie istnieje i 403, gdy konto jest dezaktywowane."""
 
     polaczenie = get_connection()
     kursor = polaczenie.cursor(dictionary=True)
 
     kursor.execute("""
-            SELECT is_active 
-            FROM Uzytkownik 
-            WHERE uzytkownikID = %s
-        """,(uzytkownikID,))
+        SELECT is_active 
+        FROM Uzytkownik 
+        WHERE uzytkownikID = %s
+    """,(uzytkownikID,))
     
     konto = kursor.fetchone()
 
     if konto is None:
-            kursor.close()
-            polaczenie.close()
-            raise HTTPException(status_code=404, detail="Nie znaleziono użytkownika")
+        kursor.close()
+        polaczenie.close()
+        raise HTTPException(status_code=404, detail="Nie znaleziono użytkownika")
     
     if not konto["is_active"]:
         kursor.close()
@@ -143,7 +143,7 @@ def przenies_do_koszyka(konfiguracjaID: int, uzytkownikID: int):
         WHERE konfiguracjaID = %s
     """,(konfiguracjaID,))
 
-    if kursor.fetchone() is None:                                                             # [3]
+    if kursor.fetchone() is None:
         kursor.close()
         polaczenie.close()
         raise HTTPException(status_code=404, detail="Nie znaleziono zestawu")

@@ -1,6 +1,7 @@
 from fastapi import APIRouter, HTTPException
 from typing import Literal    
-from pydantic import BaseModel                  
+from pydantic import BaseModel       
+from routers.admin import sprawdz_administratora           
 from db import get_connection
 
 router = APIRouter(prefix="/zamowienia", tags=["Zamówienia"])      
@@ -10,7 +11,7 @@ class ZmienStatus(BaseModel):
     status: Literal["nowe", "opłacone", "wysłane", "dostarczone", "anulowane"]      #Literal dopuszcza tylko wymienione wartości
 
 # --- endpointy ---
-@router.post("/{uzytkownikID}", summary="Składanie zamówienia")
+@router.post("/{uzytkownikID}", summary="Złóż zamówienie z koszyka")
 def skladanie_zamowienia(uzytkownikID: int):
     """Zamienia koszyk użytkownika w zamówienie: zmniejsza stany magazynowe, zapisuje ceny z chwili zakupu i ustawia status 'nowe' z datą złożenia. Zwraca 400, gdy koszyk jest pusty, i 409 z nazwą produktu, gdy produkt został wycofany z oferty lub brakuje towaru."""
 
@@ -115,9 +116,11 @@ def szczegoly_zamowienia(uzytkownikID: int, zamowienieID: int):
     polaczenie.close()
     return pozycje 
 
-@router.put("/{zamowienieID}/status", summary="Zmiana statusu zamówienia")
-def zmiana_statusu(zamowienieID: int, dane: ZmienStatus):
-    """Zmienia status złożonego zamówienia przez procedurę zmien_status_zamowienia. Przy anulowaniu zwraca zamówione sztuki na stan magazynowy. Zwraca 404, gdy zamówienie nie istnieje lub jest koszykiem, i 409, gdy zamówienie jest już dostarczone albo anulowane."""
+@router.put("/{zamowienieID}/status", summary="Zmień status zamówienia")
+def zmiana_statusu(zamowienieID: int, uzytkownikID: int, dane: ZmienStatus):
+    """Zmienia status złożonego zamówienia przez procedurę zmien_status_zamowienia. Przy anulowaniu zwraca zamówione sztuki na stan magazynowy. Zwraca 404, gdy zamówienie nie istnieje lub jest koszykiem, i 409, gdy zamówienie jest już dostarczone albo anulowane. Wymaga roli administratora, zwraca 403 dla klienta i 401 dla nieznanego użytkownika."""
+    
+    sprawdz_administratora(uzytkownikID)
     polaczenie = get_connection()
     kursor = polaczenie.cursor(dictionary=True)
 
