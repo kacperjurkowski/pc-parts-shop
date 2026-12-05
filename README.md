@@ -1,6 +1,33 @@
 # pc-parts-shop
 Sklep internetowy z podzespołami komputerowymi i konfiguratorem zgodności. Projekt zaliczeniowy z przedmiotu Bazy Danych.
 
+## Struktura projektu
+
+```
+pc-parts-shop/
+├── database/
+│   ├── schema.sql
+│   ├── views_procedures.sql
+│   ├── seed.sql
+│   └── skrypt_do_szyfrowania_hasel.py         – generator skrótów haseł do seed.sql
+├── routers/
+│   ├── __init__.py                            – oznacza folder jako pakiet Pythona
+│   ├── produkty.py
+│   ├── koszyk.py
+│   ├── zamowienia.py
+│   ├── raporty.py
+│   ├── admin.py
+│   ├── auth.py
+│   ├── konfiguracje.py
+│   └── opinie.py
+├── main.py
+├── db.py
+├── test_connection.py
+├── requirements.txt
+├── .env.example                               – wzór konfiguracji (skopiuj jako .env)
+└── README.md
+```
+
 ## 1. Instalacja MySQL (Windows)
 
 1. Pobierz [**MySQL Installer**](https://dev.mysql.com/downloads/installer/)
@@ -14,7 +41,7 @@ Sklep internetowy z podzespołami komputerowymi i konfiguratorem zgodności. Pro
    - `Authentication Method:` pozostaw zalecaną opcję (Use Strong Password Encryption),
    - `Accounts and Roles:` ustaw własne hasło (wpiszesz je później w pliku **.env**),
    - zaznacz opcję uruchamiania MySQL jako **usługi Windows** przy starcie systemu.
-5. Sprawdź, czy serwer działa: uruchom MySQL Workbench i połącz się z `localhost:3306` jako `root`, aby sprawdzić, czy serwer działa.
+5. Uruchom MySQL Workbench i połącz się z `localhost:3306` jako `root`, aby sprawdzić, czy serwer działa.
 
 ## 2. Utworzenie bazy sklep_pc
 
@@ -34,7 +61,7 @@ Kolejność ma znaczenie: widok, procedura i dane testowe odwołują się do tab
 
 Przed ponownym testowaniem usuń bazę i uruchom pliki od nowa:
 
-```bash
+```sql
 DROP DATABASE sklep_pc;
 ```
 
@@ -44,7 +71,7 @@ Następnie wykonaj kroki 1–3. Samo ponowne uruchomienie `schema.sql` nie wysta
 
 Poniżej fragment danych testowych z tabeli `Uzytkownik`, które pozwalają przetestować logowanie i role. Pełny zestaw danych testowych zostanie wygenerowany zgodnie z wymaganiami etapu 2, więc lista kont może się zmienić.
 
-Wszystkie konta mają hasło `Haslo1234`.
+Wszystkie konta mają hasło `Haslo1234`. Skróty haseł w `seed.sql` wygenerowano skryptem `database/skrypt_do_szyfrowania_hasel.py` (bcrypt). Przy dodawaniu nowych kont testowych uruchom go ponownie z odpowiednią liczbą w `range(...)`.
 
 | uzytkownikID | rola | imie | nazwisko | email | is_active |
 |---|---|---|---|---|---|
@@ -103,3 +130,9 @@ FastAPI automatycznie generuje dokumentację wszystkich endpointów:
 - **ReDoc:** http://127.0.0.1:8000/redoc – ta sama dokumentacja w formie do czytania.
 
 Dokumentacja jest dostępna tylko wtedy, gdy serwer jest uruchomiony.
+
+## 5. Uproszczenia przyjęte w projekcie
+
+- **Identyfikacja użytkownika:** endpointy przyjmują `uzytkownikID` w adresie (np. `/koszyk/1`) lub w parametrze (np. `?uzytkownikID=4` w panelu administratora). Logowanie sprawdza hasło i zwraca ID oraz rolę, ale kolejne żądania nie są zabezpieczone tokenem.
+- **HTTP zamiast HTTPS:** aplikacja działa lokalnie. Przy wdrożeniu na serwer wymagany jest HTTPS, bo hasła przy logowaniu są przesyłane w treści żądania.
+- **CORS:** backend dopuszcza żądania z frontendu pod adresem `http://localhost:5173` (domyślny port Vite).
