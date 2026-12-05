@@ -9,16 +9,16 @@ router = APIRouter(prefix="/zamowienia", tags=["Zamówienia"])
 class ZmienStatus(BaseModel):
     status: Literal["nowe", "opłacone", "wysłane", "dostarczone", "anulowane"]      #Literal dopuszcza tylko wymienione wartości
 
-
+# --- endpointy ---
 @router.post("/{uzytkownikID}", summary="Składanie zamówienia")
 def skladanie_zamowienia(uzytkownikID: int):
-    """Zamienia koszyk użytkownika w zamówienie: zmniejsza stany magazynowe, zapisuje ceny z chwili zakupu i ustawia status 'nowe' z datą złożenia. Zwraca 400, gdy koszyk jest pusty, i 409 z nazwą produktu, gdy brakuje towaru."""
+    """Zamienia koszyk użytkownika w zamówienie: zmniejsza stany magazynowe, zapisuje ceny z chwili zakupu i ustawia status 'nowe' z datą złożenia. Zwraca 400, gdy koszyk jest pusty, i 409 z nazwą produktu, gdy produkt został wycofany z oferty lub brakuje towaru."""
 
     polaczenie = get_connection()
     kursor = polaczenie.cursor(dictionary=True)
 
     kursor.execute("""
-    SELECT z.zamowienieID, pz.produktID, pz.ilosc, p.nazwa
+    SELECT z.zamowienieID, pz.produktID, pz.ilosc, p.nazwa, p.is_active
     FROM Zamowienie z
     JOIN PozycjaZamowienia pz ON pz.zamowienieID = z.zamowienieID
     JOIN Produkt p ON p.produktID = pz.produktID
@@ -33,6 +33,12 @@ def skladanie_zamowienia(uzytkownikID: int):
 
     zamowienieID = pozycje[0]["zamowienieID"]
 
+    for pozycja in pozycje:
+        if not pozycja["is_active"]:
+            kursor.close()
+            polaczenie.close()
+            raise HTTPException(status_code=409, detail=f"Produkt wycofany z oferty: {pozycja['nazwa']}")
+    
     for pozycja in pozycje:
         kursor.execute("""
             UPDATE Produkt
@@ -131,7 +137,7 @@ def zmiana_statusu(zamowienieID: int, dane: ZmienStatus):
     if zamowienie["status"] in ("dostarczone", "anulowane"):
         kursor.close()
         polaczenie.close()
-        raise HTTPException(status_code=409, detail="Nie można zmienić statusu")
+        raise HTTPException(status_code=409, detail=f"Zamówienie jest już {zamowienie['status']}, nie można zmienić statusu")
 
     if dane.status == "anulowane":
         kursor.execute("""

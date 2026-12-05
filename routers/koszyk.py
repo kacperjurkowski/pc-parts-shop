@@ -37,13 +37,32 @@ def pobierz_koszyk(uzytkownikID: int):
 
 @router.post("/{uzytkownikID}/pozycje", summary="Dodaj produkt do koszyka")
 def dodaj_do_koszyka(uzytkownikID: int, dane: DodajDoKoszyka):
-    """Dodaje produkt do koszyka użytkownika. Gdy użytkownik nie ma koszyka, tworzy zamówienie ze statusem 'koszyk'. Gdy produkt już jest w koszyku, zwiększa jego ilość. Zwraca 404, gdy produkt nie istnieje lub został wycofany."""
+    """ Dodaje produkt do koszyka użytkownika. Gdy użytkownik nie ma koszyka, tworzy zamówienie ze statusem 'koszyk'. Gdy produkt już jest w koszyku, zwiększa jego ilość. Zwraca 404, gdy produkt nie istnieje lub został wycofany oraz 403, gdy konto jest dezaktywowane.."""
 
     polaczenie = get_connection()
     kursor = polaczenie.cursor(dictionary=True)
 
     kursor.execute("""
-        SELECT produktID FROM Produkt
+        SELECT is_active 
+        FROM Uzytkownik 
+        WHERE uzytkownikID = %s
+    """,(uzytkownikID,))
+
+    konto = kursor.fetchone()
+
+    if konto is None:
+        kursor.close()
+        polaczenie.close()
+        raise HTTPException(status_code=404, detail="Nie znaleziono użytkownika")
+
+    if not konto["is_active"]:
+        kursor.close()
+        polaczenie.close()
+        raise HTTPException(status_code=403, detail="Konto jest dezaktywowane")
+
+    kursor.execute("""
+        SELECT produktID 
+        FROM Produkt
         WHERE produktID = %s AND is_active = TRUE
     """, (dane.produktID,))
     if kursor.fetchone() is None:

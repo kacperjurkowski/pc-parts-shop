@@ -1,6 +1,6 @@
 import bcrypt
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, EmailStr
 from mysql.connector import IntegrityError
 from db import get_connection
 
@@ -8,7 +8,7 @@ router = APIRouter(prefix="/auth", tags=["Autoryzacja"])
 
 # --- modele danych wejściowych ---
 class Rejestracja(BaseModel):
-    email: str = Field(max_length=255)
+    email: EmailStr 
     haslo: str = Field(min_length=8, max_length=72)
     imie: str | None = Field(default=None, max_length=35)
     nazwisko: str | None = Field(default=None, max_length=35)
@@ -18,6 +18,7 @@ class Logowanie(BaseModel):
     email: str = Field(max_length=255)
     haslo: str = Field(max_length=72)
 
+# --- endpointy ---
 @router.post("/rejestracja", summary="Rejestracja użytkownika")
 def rejestracja(dane: Rejestracja):
     """Zakłada konto użytkownika. Hasło zapisuje wyłącznie jako skrót bcrypt, a rola jest zawsze 'klient'. Zwraca 409, gdy konto z tym adresem e-mail już istnieje."""
