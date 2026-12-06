@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from routers import produkty, koszyk, zamowienia, raporty, admin, opinie, auth, konfiguracje
+from routers import produkty, koszyk, zamowienia, raporty, admin, opinie, auth, konfiguracje, specyfikacje
 
 app = FastAPI()     #Tworzenie obiektu w pamięci  
 
@@ -18,3 +18,4 @@ app.include_router(admin.router)        #Połączenie backend z admin.py
 app.include_router(opinie.router)       #Połączenie backend z opinie.py
 app.include_router(auth.router)         #Połączenie backend z auth.py
 app.include_router(konfiguracje.router) #Połączenie backend z konfiguracje.py
+app.include_router(specyfikacje.router) #Połączenie backend z specyfikacje.py
