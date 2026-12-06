@@ -186,6 +186,120 @@ def przenies_do_koszyka(konfiguracjaID: int, uzytkownikID: int):
     kursor.close()
     polaczenie.close()
     return {"zamowienieID": zamowienieID, "pominiete": pominiete}
-    
+
+def _ocen_zgodnosc_produktow(kursor, produkt_ids: list[int]):
+    """Sprawdza zgodność podzespołów na podstawie tabel specyfikacji oraz szacuje zapotrzebowanie na moc."""
+
+    format_placeholders = ", ".join(["%s"] * len(produkt_ids))
+
+    kursor.execute(f"""
+        SELECT p.produktID, p.nazwa, t.rodzaj AS typ
+        FROM Produkt p
+        JOIN Typ t ON t.typID = p.typID
+        WHERE p.produktID IN ({format_placeholders})
+    """, produkt_ids)
+    produkty = kursor.fetchall()
+
+    if len(produkty) != len(set(produkt_ids)):
+        raise HTTPException(status_code=404, detail="Jeden lub więcej produktów nie istnieje")
+
+    kursor.execute(f"SELECT * FROM SpecyfikacjaProcesor WHERE produktID IN ({format_placeholders})", produkt_ids)
+    cpu = kursor.fetchone()
+
+    kursor.execute(f"SELECT * FROM SpecyfikacjaPlyty WHERE produktID IN ({format_placeholders})", produkt_ids)
+    plyta = kursor.fetchone()
+
+    kursor.execute(f"SELECT * FROM SpecyfikacjaRAM WHERE produktID IN ({format_placeholders})", produkt_ids)
+    ramy = kursor.fetchall()
+
+    kursor.execute(f"SELECT * FROM SpecyfikacjaKartyGraficznej WHERE produktID IN ({format_placeholders})", produkt_ids)
+    gpu = kursor.fetchone()
+
+    kursor.execute(f"SELECT * FROM SpecyfikacjaZasilacza WHERE produktID IN ({format_placeholders})", produkt_ids)
+    zasilacz = kursor.fetchone()
+
+    kursor.execute(f"SELECT * FROM SpecyfikacjaDysku WHERE produktID IN ({format_placeholders})", produkt_ids)
+    dyski = kursor.fetchall()
+
+    problemy = []
+    ostrzezenia = []
+
+    if cpu and plyta and cpu["socket"] != plyta["socket"]:
+        problemy.append(f"Niezgodny socket: procesor wymaga {cpu['socket']}, a płyta główna posiada {plyta['socket']}")
+
+    for ram in ramy:
+        if plyta and ram["typRAM"] != plyta["typRAM"]:
+            problemy.append(f"Niezgodny typ pamięci RAM: moduł {ram['typRAM']}, a płyta główna obsługuje {plyta['typRAM']}")
+        if cpu and ram["typRAM"] != cpu["typRAM"]:
+            problemy.append(f"Niezgodny typ pamięci RAM: moduł {ram['typRAM']}, a procesor obsługuje {cpu['typRAM']}")
+
+    for dysk in dyski:
+        if plyta and dysk["typInterfejsuDysku"] == "M.2 NVMe" and plyta["typInterfejsuDysku"] != "M.2 NVMe":
+            problemy.append("Płyta główna nie obsługuje dysków M.2 NVMe")
+
+    tdp_cpu = cpu["tdp"] if cpu else 0
+    tdp_gpu = gpu["tdp"] if gpu else 0
+    szacowane_zuzycie = tdp_cpu + tdp_gpu + (100 if (cpu or gpu) else 0)
+
+    if zasilacz and szacowane_zuzycie > 0:
+        if zasilacz["moc"] < szacowane_zuzycie:
+            problemy.append(f"Za słaby zasilacz ({zasilacz['moc']} W): zalecana moc zestawu to minimum {szacowane_zuzycie} W")
+        elif zasilacz["moc"] < szacowane_zuzycie + 100:
+            ostrzezenia.append(f"Niewielki zapas mocy zasilacza ({zasilacz['moc']} W przy zalecanych {szacowane_zuzycie} W)")
+
+    return {
+        "zgodny": len(problemy) == 0,
+        "problemy": problemy,
+        "ostrzezenia": ostrzezenia,
+        "szacowane_zuzycie_mocy_W": szacowane_zuzycie,
+        "moc_zasilacza_W": zasilacz["moc"] if zasilacz else None,
+    }
+
+
+@router.post("/sprawdz-zgodnosc", summary="Sprawdź zgodność wybranych podzespołów")
+def sprawdz_zgodnosc(dane: NowaKonfiguracja):
+    """Sprawdza kompatybilność wybranych części (socket CPU, typ RAM, interfejs dysku, moc zasilacza) na podstawie tabel specyfikacji."""
+
+    idki = [pozycja.produktID for pozycja in dane.pozycje]
+    if len(idki) != len(set(idki)):
+        raise HTTPException(status_code=400, detail="Produkt może wystąpić w zestawie tylko raz")
+
+    polaczenie = get_connection()
+    kursor = polaczenie.cursor(dictionary=True)
+    try:
+        return _ocen_zgodnosc_produktow(kursor, idki)
+    finally:
+        kursor.close()
+        polaczenie.close()
+
+
+@router.get("/token/{token}/zgodnosc", summary="Sprawdź zgodność zapisanego zestawu po tokenie")
+def sprawdz_zgodnosc_po_tokenie(token: str):
+    """Pobiera podzespoły przypisane do zestawu o podanym tokenie i weryfikuje ich kompatybilność."""
+
+    polaczenie = get_connection()
+    kursor = polaczenie.cursor(dictionary=True)
+    try:
+        kursor.execute("""
+            SELECT konfiguracjaID
+            FROM Konfiguracja
+            WHERE token = %s COLLATE utf8mb4_bin
+        """, (token,))
+        konfiguracja = kursor.fetchone()
+        if konfiguracja is None:
+            raise HTTPException(status_code=404, detail="Nie znaleziono zestawu")
+
+        kursor.execute("""
+            SELECT produktID FROM PozycjaKonfiguracji
+            WHERE konfiguracjaID = %s
+        """, (konfiguracja["konfiguracjaID"],))
+        idki = [w["produktID"] for w in kursor.fetchall()]
+
+        wynik = _ocen_zgodnosc_produktow(kursor, idki)
+        wynik["token"] = token
+        return wynik
+    finally:
+        kursor.close()
+        polaczenie.close()
 
         
