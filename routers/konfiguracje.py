@@ -14,6 +14,23 @@ class NowaKonfiguracja(BaseModel):
     pozycje: list[PozycjaZestawu] = Field(min_length=1)
 
 # --- endpointy ---
+
+@router.post("/sprawdz-zgodnosc", summary="Sprawdź zgodność wybranych podzespołów")
+def sprawdz_zgodnosc(dane: NowaKonfiguracja):
+    """Sprawdza kompatybilność wybranych części (socket CPU, typ RAM, interfejs dysku, moc zasilacza) na podstawie tabel specyfikacji."""
+
+    idki = [pozycja.produktID for pozycja in dane.pozycje]
+    if len(idki) != len(set(idki)):
+        raise HTTPException(status_code=400, detail="Produkt może wystąpić w zestawie tylko raz")
+
+    polaczenie = get_connection()
+    kursor = polaczenie.cursor(dictionary=True)
+    try:
+        return _ocen_zgodnosc_produktow(kursor, idki)
+    finally:
+        kursor.close()
+        polaczenie.close()
+
 @router.post("/{uzytkownikID}", summary="Zapisz zestaw z konfiguratora")
 def generator_tokenu(uzytkownikID: int, dane: NowaKonfiguracja):
     """Zapisuje zestaw podzespołów użytkownika i generuje 8-znakowy token do udostępniania. Zwraca 404, gdy użytkownik lub któryś produkt nie istnieje albo produkt jest wycofany, 403, gdy konto jest dezaktywowane, i 400, gdy produkt powtarza się w zestawie."""
@@ -254,23 +271,6 @@ def _ocen_zgodnosc_produktow(kursor, produkt_ids: list[int]):
         "szacowane_zuzycie_mocy_W": szacowane_zuzycie,
         "moc_zasilacza_W": zasilacz["moc"] if zasilacz else None,
     }
-
-
-@router.post("/sprawdz-zgodnosc", summary="Sprawdź zgodność wybranych podzespołów")
-def sprawdz_zgodnosc(dane: NowaKonfiguracja):
-    """Sprawdza kompatybilność wybranych części (socket CPU, typ RAM, interfejs dysku, moc zasilacza) na podstawie tabel specyfikacji."""
-
-    idki = [pozycja.produktID for pozycja in dane.pozycje]
-    if len(idki) != len(set(idki)):
-        raise HTTPException(status_code=400, detail="Produkt może wystąpić w zestawie tylko raz")
-
-    polaczenie = get_connection()
-    kursor = polaczenie.cursor(dictionary=True)
-    try:
-        return _ocen_zgodnosc_produktow(kursor, idki)
-    finally:
-        kursor.close()
-        polaczenie.close()
 
 
 @router.get("/token/{token}/zgodnosc", summary="Sprawdź zgodność zapisanego zestawu po tokenie")
