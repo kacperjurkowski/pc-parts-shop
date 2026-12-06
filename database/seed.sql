@@ -101,7 +101,6 @@ VALUES
     INSERT INTO Opinia (opiniaID, uzytkownikID, produktID, tekst, ocena, created_at) -- Wstawianie danych dla tabeli Opinia
 VALUES
     (1, 2, 13, 'Bardzo szybki dysk NVMe, temperatury w normie.', 5, '2026-09-08 14:15:00'),
-    (2, 3, 13, 'Świetna wydajność w grach i przy montażu wideo.', 5, '2026-09-15 19:20:00'),
     (3, 6, 13, 'Drogi, ale wart swojej ceny.', 4, '2026-11-13 10:05:00'),
     (4, 2,  7, 'Bez problemu działają na profilu EXPO 6000 MHz.', 5, '2026-09-09 11:30:00'),
     (5, 3,  1, 'Idealny procesor do gier w tej cenie, niskie temperatury.', 5, '2026-09-16 18:00:00'),
