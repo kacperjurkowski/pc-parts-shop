@@ -14,7 +14,7 @@ SORTOWANIE = {
 
 # --- endpointy ---
 @router.get("", summary="Lista aktywnych produktów z filtrami")               #@app.get (Select) / @app.post (Insert) / @app.put (Update) / @app.delete (Delete)
-def lista_produktow(typ: str | None = None, cena_min: float | None = None, cena_max: float | None = None, sortuj: Literal["nazwa", "cena_rosnaco", "cena_malejaco", "ocena"] = "nazwa",):
+def lista_produktow(typ: str | None = None, cena_min: float | None = None, cena_max: float | None = None, socket: str | None = None, typ_ram: str | None = None, interfejs_dysku: str | None = None,sortuj: Literal["nazwa", "cena_rosnaco", "cena_malejaco", "ocena"] = "nazwa",):
     """Zwraca aktywne produkty z typem, ceną i dostępnością. Opcjonalnie filtruje po typie i zakresie ceny oraz sortuje po nazwie lub cenie. Bez parametrów zwraca wszystkie aktywne produkty po nazwie. Zwraca 400, gdy cena_min jest większa niż cena_max."""
     
     if cena_min is not None and cena_max is not None and cena_min > cena_max:
@@ -32,12 +32,25 @@ def lista_produktow(typ: str | None = None, cena_min: float | None = None, cena_
     if cena_max is not None:
         warunki.append("p.cena <= %s")
         wartosci.append(cena_max)
+    if socket is not None:
+        warunki.append("(sp.socket = %s OR sply.socket = %s)")
+        wartosci.extend([socket, socket])
+    if typ_ram is not None:
+        warunki.append("(sp.typRAM = %s OR sply.typRAM = %s OR sram.typRAM = %s)")
+        wartosci.extend([typ_ram, typ_ram, typ_ram])
+    if interfejs_dysku is not None:
+        warunki.append("(sply.typInterfejsuDysku = %s OR sd.typInterfejsuDysku = %s)")
+        wartosci.extend([interfejs_dysku, interfejs_dysku])
 
     zapytanie = ("""
         SELECT p.produktID, p.nazwa, t.rodzaj AS typ, p.cena, p.dostepnosc, ROUND(AVG(o.ocena), 2) AS srednia_ocena
         FROM Produkt p
         JOIN Typ t ON t.typID = p.typID
         LEFT JOIN Opinia o ON o.produktID = p.produktID
+        LEFT JOIN SpecyfikacjaProcesor sp ON sp.produktID = p.produktID
+        LEFT JOIN SpecyfikacjaPlyty sply ON sply.produktID = p.produktID
+        LEFT JOIN SpecyfikacjaRAM sram ON sram.produktID = p.produktID
+        LEFT JOIN SpecyfikacjaDysku sd ON sd.produktID = p.produktID
     """)
 
     zapytanie += " WHERE " + " AND ".join(warunki)
