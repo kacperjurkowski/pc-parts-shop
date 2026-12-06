@@ -28,3 +28,26 @@ def bestsellery():
     kursor.close()
     polaczenie.close()
     return lista
+
+@router.get("/ranking-opinii", summary="Ranking produktów według opinii")
+def ranking_opinii():
+    """Zwraca średnią ocenę i liczbę opinii dla produktów posiadających co najmniej 3 opinie, posortowane od najwyżej ocenianych."""
+
+    polaczenie = get_connection()
+    kursor = polaczenie.cursor(dictionary=True)
+
+    kursor.execute("""
+        SELECT p.produktID, p.nazwa, t.rodzaj AS typ, ROUND(AVG(o.ocena), 2) AS srednia, COUNT(o.produktID) AS liczba_opinii
+        FROM Produkt p
+        JOIN Typ t ON t.typID = p.typID
+        JOIN Opinia o ON o.produktID = p.produktID
+        GROUP BY p.produktID, p.nazwa, t.rodzaj
+        HAVING COUNT(*) >= 3
+        ORDER BY srednia DESC, p.nazwa
+    """)
+
+    lista = kursor.fetchall()
+
+    kursor.close()
+    polaczenie.close()
+    return lista
