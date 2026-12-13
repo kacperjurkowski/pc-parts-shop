@@ -73,15 +73,17 @@ def skladanie_zamowienia(uzytkownikID: int):
 
 @router.get("/{uzytkownikID}", summary="Lista zamówień klienta")
 def lista_zamowien(uzytkownikID: int):
-    """Zwraca złożone zamówienia użytkownika z datą złożenia, statusem i łączną wartością z widoku v_wartosc_zamowien, od najnowszego. Gdy użytkownik nie ma zamówień, zwraca pustą listę."""
+    """Zwraca złożone zamówienia użytkownika z datą złożenia, statusem i łączną wartością z widoku v_wartosc_zamowien oraz datą ostatniej zmiany statusu, od najnowszego. Gdy użytkownik nie ma zamówień, zwraca pustą listę."""
     
     polaczenie = get_connection()
     kursor = polaczenie.cursor(dictionary=True)
 
     kursor.execute("""
-        SELECT * FROM v_wartosc_zamowien
-        WHERE uzytkownikID = %s
-        ORDER BY data_zlozenia DESC
+        SELECT v.*, z.updated_at AS ostatnia_zmiana_statusu
+        FROM v_wartosc_zamowien v
+        JOIN Zamowienie z ON z.zamowienieID = v.zamowienieID
+        WHERE v.uzytkownikID = %s
+        ORDER BY v.data_zlozenia DESC
     """,(uzytkownikID,))
 
     lista = kursor.fetchall()

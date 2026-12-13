@@ -21,7 +21,8 @@ VALUES
     (6, 2, 'anulowane',   '2026-10-15 16:00:00', '2026-10-15 15:40:00', '2026-10-15 18:45:00'),
     (7, 6, 'nowe',        '2026-11-12 02:05:00', '2026-11-12 01:50:00', '2026-11-12 02:05:00'),
     (8, 1, 'koszyk',      NULL,                  '2026-11-12 21:40:00', '2026-11-12 21:45:00'),
-    (9, 3, 'koszyk',      NULL,                  '2026-11-10 17:00:00', '2026-11-10 17:05:00');
+    (9, 3, 'koszyk',      NULL,                  '2026-11-10 17:00:00', '2026-11-10 17:05:00'),
+    (10, 8, 'dostarczone', '2026-11-20 12:00:00', '2026-11-20 11:45:00', '2026-11-23 09:00:00');
 
 INSERT INTO Konfiguracja (konfiguracjaID, uzytkownikID, token)                                                 -- Wstawianie danych dla tabeli Konifguracja
 VALUES
@@ -79,7 +80,9 @@ VALUES
     (19, 7, 11,  449.00, 1),
     (20, 8,  2,    NULL, 1),
     (21, 8,  9,    NULL, 1),
-    (22, 9, 12,    NULL, 1);
+    (22, 9, 12,    NULL, 1),
+    (23, 10, 13,  799.00, 1),
+    (24, 10,  7,  449.00, 1);   
 
 INSERT INTO PozycjaKonfiguracji (pozycjaKonfiguracjiID, konfiguracjaID, produktID, ilosc)                      -- Wstawianie danych dla tabeli PozycjaKonfiguracji
 VALUES
@@ -104,7 +107,10 @@ VALUES
     (3, 6, 13, 'Drogi, ale wart swojej ceny.', 4, '2026-11-13 10:05:00'),
     (4, 2,  7, 'Bez problemu działają na profilu EXPO 6000 MHz.', 5, '2026-09-09 11:30:00'),
     (5, 3,  1, 'Idealny procesor do gier w tej cenie, niskie temperatury.', 5, '2026-09-16 18:00:00'),
-    (6, 7, 15, 'Nadal daje radę na AM4.', 4, '2025-11-26 20:10:00');
+    (6, 7, 15, 'Nadal daje radę na AM4.', 4, '2025-11-26 20:10:00'),
+    (7, 8, 13, 'Szybki, ale mocno się grzeje.', 3, '2026-11-25 18:00:00'),
+    (8, 8,  7, 'Stabilne, polecam.',            4, '2026-11-25 18:05:00'),
+    (9, 3,  7, 'Działa od razu na EXPO.',       4, '2026-09-17 10:00:00');
 
 INSERT INTO SpecyfikacjaProcesor (procesorID, produktID, socket, liczbaRdzeni, typRAM, tdp) -- Wstawianie danych dla tabeli SpecyfikacjaProcesor
 VALUES

@@ -130,8 +130,8 @@ def udostepnianie(token: str):
     return {"konfiguracjaID": konfiguracja["konfiguracjaID"], "token": token, "pozycje": pozycje, "suma": suma}
 
 @router.post("/{konfiguracjaID}/do-koszyka", summary="Dodaj zestaw do koszyka")
-def przenies_do_koszyka(konfiguracjaID: int, uzytkownikID: int):
-    """Dodaje aktywne produkty z zestawu do koszyka użytkownika. Tworzy koszyk, jeśli go nie ma, i zwiększa ilość produktów, które już w nim są. Produkty wycofane z oferty pomija i zwraca ich nazwy. Zwraca 404, gdy użytkownik lub zestaw nie istnieje i 403, gdy konto jest dezaktywowane."""
+def przenies_do_koszyka(konfiguracjaID: int, uzytkownikID: int, potwierdz: bool = False):
+    """Dodaje aktywne produkty z zestawu do koszyka użytkownika. Tworzy koszyk, jeśli go nie ma, i zwiększa ilość produktów, które już w nim są. Produkty wycofane z oferty pomija i zwraca ich nazwy. Zestaw z ostrzeżeniami wymaga potwierdz=true. Zwraca 404, gdy użytkownik lub zestaw nie istnieje i 403, gdy konto jest dezaktywowane. Zwraca 409 z listą problemów, gdy zestaw zawiera błąd zgodności."""
 
     polaczenie = get_connection()
     kursor = polaczenie.cursor(dictionary=True)
@@ -164,6 +164,25 @@ def przenies_do_koszyka(konfiguracjaID: int, uzytkownikID: int):
         kursor.close()
         polaczenie.close()
         raise HTTPException(status_code=404, detail="Nie znaleziono zestawu")
+
+    kursor.execute("""
+        SELECT produktID
+        FROM PozycjaKonfiguracji
+        WHERE konfiguracjaID = %s
+    """,(konfiguracjaID,))
+
+    idki = [w["produktID"] for w in kursor.fetchall()]
+    wynik = _ocen_zgodnosc_produktow(kursor, idki)
+
+    if not wynik["zgodny"]:
+        kursor.close()
+        polaczenie.close()
+        raise HTTPException(status_code=409, detail={"komunikat": "Zestaw zawiera błędy zgodności", "problemy": wynik["problemy"]})
+
+    if wynik["ostrzezenia"] and not potwierdz:
+        kursor.close()
+        polaczenie.close()
+        raise HTTPException(status_code=409, detail={"komunikat": "Zestaw ma ostrzeżenia. Aby go dodać, wyślij potwierdz=true", "ostrzezenia": wynik["ostrzezenia"]})
 
     kursor.execute("""
         SELECT zamowienieID FROM Zamowienie
@@ -221,25 +240,38 @@ def _ocen_zgodnosc_produktow(kursor, produkt_ids: list[int]):
         raise HTTPException(status_code=404, detail="Jeden lub więcej produktów nie istnieje")
 
     kursor.execute(f"SELECT * FROM SpecyfikacjaProcesor WHERE produktID IN ({format_placeholders})", produkt_ids)
-    cpu = kursor.fetchone()
+    procesory = kursor.fetchall()
+    cpu = procesory[0] if procesory else None
 
     kursor.execute(f"SELECT * FROM SpecyfikacjaPlyty WHERE produktID IN ({format_placeholders})", produkt_ids)
-    plyta = kursor.fetchone()
+    plyty = kursor.fetchall()
+    plyta = plyty[0] if plyty else None
 
     kursor.execute(f"SELECT * FROM SpecyfikacjaRAM WHERE produktID IN ({format_placeholders})", produkt_ids)
     ramy = kursor.fetchall()
 
     kursor.execute(f"SELECT * FROM SpecyfikacjaKartyGraficznej WHERE produktID IN ({format_placeholders})", produkt_ids)
-    gpu = kursor.fetchone()
+    karty = kursor.fetchall()
+    gpu = karty[0] if karty else None
 
     kursor.execute(f"SELECT * FROM SpecyfikacjaZasilacza WHERE produktID IN ({format_placeholders})", produkt_ids)
-    zasilacz = kursor.fetchone()
+    zasilacze = kursor.fetchall()
+    zasilacz = zasilacze[0] if zasilacze else None
 
     kursor.execute(f"SELECT * FROM SpecyfikacjaDysku WHERE produktID IN ({format_placeholders})", produkt_ids)
     dyski = kursor.fetchall()
 
     problemy = []
     ostrzezenia = []
+
+    if len(procesory) > 1:
+        problemy.append("Zestaw może zawierać tylko jeden procesor")
+    if len(plyty) > 1:
+        problemy.append("Zestaw może zawierać tylko jedną płytę główną")
+    if len(karty) > 1:
+        problemy.append("Zestaw może zawierać tylko jedną kartę graficzną")
+    if len(zasilacze) > 1:
+        problemy.append("Zestaw może zawierać tylko jeden zasilacz")
 
     if cpu and plyta and cpu["socket"] != plyta["socket"]:
         problemy.append(f"Niezgodny socket: procesor wymaga {cpu['socket']}, a płyta główna posiada {plyta['socket']}")

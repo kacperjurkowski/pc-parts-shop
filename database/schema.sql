@@ -23,6 +23,10 @@ CREATE TABLE Zamowienie (
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,                                 -- pole audytowe w postaci RRRR-MM-DD HH:MM:SS
     updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,     -- pole audytowe w postaci RRRR-MM-DD HH:MM:SS, aktualizowane
     CHECK(status IN ('koszyk', 'nowe', 'opłacone', 'wysłane', 'dostarczone', 'anulowane')), -- tylko wartości (koszyk, nowe, opłacone, wysłane, dostarczone, anulowane)
+    CONSTRAINT chk_data_zlozenia CHECK(                                                     -- nazwany więz: koszyk nie ma daty złożenia, złożone zamówienie musi ją mieć
+        (status = 'koszyk' AND data_zlozenia IS NULL)                                       -- koszyk: data pusta
+        OR (status <> 'koszyk' AND data_zlozenia IS NOT NULL)                               -- pozostałe statusy: data wymagana
+    ),
     FOREIGN KEY(uzytkownikID) REFERENCES Uzytkownik(uzytkownikID)                           -- zamówienie (lub koszyk) należy do istniejącego użytkownika
 );
 
