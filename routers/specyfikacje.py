@@ -104,6 +104,8 @@ def pobierz_specyfikacje(produktID: int):
 # --- endpointy administratora (dodawanie / edycja specyfikacji) ---
 @router.put("/{produktID}/procesor", summary="Zapisz specyfikację procesora")
 def zapisz_spec_procesora(produktID: int, uzytkownikID: int, dane: SpecProcesor):
+    """Dodaje lub aktualizuje specyfikację techniczną procesora w tabeli SpecyfikacjaProcesor. Zwraca 404, gdy produkt nie istnieje, i 400, gdy produkt nie jest procesorem. Wymaga roli administratora, zwraca 403 dla klienta i 401 dla nieznanego lub nieaktywnego użytkownika."""
+
     sprawdz_administratora(uzytkownikID)
     polaczenie = get_connection()
     kursor = polaczenie.cursor(dictionary=True)
@@ -125,6 +127,8 @@ def zapisz_spec_procesora(produktID: int, uzytkownikID: int, dane: SpecProcesor)
 
 @router.put("/{produktID}/plyta", summary="Zapisz specyfikację płyty głównej")
 def zapisz_spec_plyty(produktID: int, uzytkownikID: int, dane: SpecPlyta):
+    """Dodaje lub aktualizuje specyfikację techniczną płyty głównej w tabeli SpecyfikacjaPlyty. Zwraca 404, gdy produkt nie istnieje, i 400, gdy produkt nie jest płytą główną. Wymaga roli administratora, zwraca 403 dla klienta i 401 dla nieznanego lub nieaktywnego użytkownika."""
+
     sprawdz_administratora(uzytkownikID)
     polaczenie = get_connection()
     kursor = polaczenie.cursor(dictionary=True)
@@ -146,6 +150,8 @@ def zapisz_spec_plyty(produktID: int, uzytkownikID: int, dane: SpecPlyta):
 
 @router.put("/{produktID}/karta-graficzna", summary="Zapisz specyfikację karty graficznej")
 def zapisz_spec_karty(produktID: int, uzytkownikID: int, dane: SpecKartaGraficzna):
+    """Dodaje lub aktualizuje specyfikację techniczną karty graficznej w tabeli SpecyfikacjaKartyGraficznej. Zwraca 404, gdy produkt nie istnieje, i 400, gdy produkt nie jest kartą graficzną. Wymaga roli administratora, zwraca 403 dla klienta i 401 dla nieznanego lub nieaktywnego użytkownika."""
+
     sprawdz_administratora(uzytkownikID)
     polaczenie = get_connection()
     kursor = polaczenie.cursor(dictionary=True)
@@ -166,6 +172,8 @@ def zapisz_spec_karty(produktID: int, uzytkownikID: int, dane: SpecKartaGraficzn
 
 @router.put("/{produktID}/zasilacz", summary="Zapisz specyfikację zasilacza")
 def zapisz_spec_zasilacza(produktID: int, uzytkownikID: int, dane: SpecZasilacz):
+    """Dodaje lub aktualizuje specyfikację techniczną zasilacza w tabeli SpecyfikacjaZasilacza. Zwraca 404, gdy produkt nie istnieje, i 400, gdy produkt nie jest zasilaczem. Wymaga roli administratora, zwraca 403 dla klienta i 401 dla nieznanego lub nieaktywnego użytkownika."""
+
     sprawdz_administratora(uzytkownikID)
     polaczenie = get_connection()
     kursor = polaczenie.cursor(dictionary=True)
@@ -185,6 +193,8 @@ def zapisz_spec_zasilacza(produktID: int, uzytkownikID: int, dane: SpecZasilacz)
 
 @router.put("/{produktID}/ram", summary="Zapisz specyfikację pamięci RAM")
 def zapisz_spec_ram(produktID: int, uzytkownikID: int, dane: SpecRAM):
+    """Dodaje lub aktualizuje specyfikację techniczną pamięci RAM w tabeli SpecyfikacjaRAM. Zwraca 404, gdy produkt nie istnieje, i 400, gdy produkt nie jest pamięcią RAM. Wymaga roli administratora, zwraca 403 dla klienta i 401 dla nieznanego lub nieaktywnego użytkownika."""
+
     sprawdz_administratora(uzytkownikID)
     polaczenie = get_connection()
     kursor = polaczenie.cursor(dictionary=True)
@@ -205,6 +215,8 @@ def zapisz_spec_ram(produktID: int, uzytkownikID: int, dane: SpecRAM):
 
 @router.put("/{produktID}/dysk", summary="Zapisz specyfikację dysku")
 def zapisz_spec_dysku(produktID: int, uzytkownikID: int, dane: SpecDysk):
+    """Dodaje lub aktualizuje specyfikację techniczną dysku w tabeli SpecyfikacjaDysku. Zwraca 404, gdy produkt nie istnieje, i 400, gdy produkt nie jest dyskiem. Wymaga roli administratora, zwraca 403 dla klienta i 401 dla nieznanego lub nieaktywnego użytkownika."""
+
     sprawdz_administratora(uzytkownikID)
     polaczenie = get_connection()
     kursor = polaczenie.cursor(dictionary=True)

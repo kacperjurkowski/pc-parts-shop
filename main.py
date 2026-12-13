@@ -2,7 +2,11 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from routers import produkty, koszyk, zamowienia, raporty, admin, opinie, auth, konfiguracje, specyfikacje
 
-app = FastAPI()     #Tworzenie obiektu w pamięci  
+app = FastAPI(
+    title="PC Parts Shop API",
+    description="Backend sklepu z podzespołami komputerowymi oraz konfiguratorem zestawów PC.",
+    version="1.0.0",
+)     #Tworzenie obiektu w pamięci  
 
 app.add_middleware(
     CORSMiddleware,
