@@ -19,6 +19,7 @@ pc-parts-shop/
 │   ├── admin.py
 │   ├── auth.py
 │   ├── konfiguracje.py
+│   ├── specyfikacje.py
 │   └── opinie.py
 ├── main.py
 ├── db.py
