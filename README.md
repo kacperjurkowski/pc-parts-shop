@@ -10,6 +10,8 @@ pc-parts-shop/
 │   ├── views_procedures.sql
 │   ├── seed.sql
 │   └── skrypt_do_szyfrowania_hasel.py         – generator skrótów haseł do seed.sql
+├── docs/
+│   └── openapi.json                           – dokumentacja API w standardzie OpenAPI
 ├── routers/
 │   ├── __init__.py                            – oznacza folder jako pakiet Pythona
 │   ├── produkty.py
@@ -21,8 +23,6 @@ pc-parts-shop/
 │   ├── konfiguracje.py
 │   ├── specyfikacje.py
 │   └── opinie.py
-├── docs/
-│   └── openapi.json                           – dokumentacja API w standardzie OpenAPI
 ├── main.py
 ├── db.py
 ├── test_connection.py
@@ -131,6 +131,7 @@ FastAPI automatycznie generuje dokumentację wszystkich endpointów:
 
 - **Swagger UI:** http://127.0.0.1:8000/docs – lista endpointów z możliwością ich testowania (przycisk „Try it out”).
 - **ReDoc:** http://127.0.0.1:8000/redoc – ta sama dokumentacja w formie do czytania.
+- **Plik OpenAPI:** `docs/openapi.json` – opis wszystkich endpointów w standardzie OpenAPI, wygenerowany przez FastAPI. Można go otworzyć bez uruchamiania serwera, np. w editor.swagger.io.
 
 Dokumentacja jest dostępna tylko wtedy, gdy serwer jest uruchomiony.
 
