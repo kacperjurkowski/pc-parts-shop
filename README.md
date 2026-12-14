@@ -168,6 +168,6 @@ koszyk ──(złożenie)──→ nowe ──→ opłacone ──→ wysłane �
 - **Wylogowanie:** backend nie przechowuje sesji, więc wylogowanie polega na usunięciu `uzytkownikID` po stronie frontendu. Osobny endpoint nie jest potrzebny.
 - **HTTP zamiast HTTPS:** aplikacja działa lokalnie. Przy wdrożeniu na serwer wymagany jest HTTPS, bo hasła przy logowaniu są przesyłane w treści żądania.
 - **CORS:** backend dopuszcza żądania z frontendu pod adresem `http://localhost:5173` (domyślny port Vite).
-- **Zestawy (WF.40):** zapisane zestawy można przeglądać po tokenie i dodawać do koszyka. Edycja i usuwanie zestawów nie zostały zrealizowane (priorytet „Could”).
+- **Zestawy (WF.40):** nie zrealizowano listy, edycji i usuwania zapisanych zestawów (priorytet „Could”). Zapisany zestaw można obejrzeć po tokenie i dodać do koszyka.
 - **Powiadomienia i kody rabatowe (WB.10, WB.11):** poza zakresem, bo wymagają nowych tabel.
 - **Zmiana typu produktu:** `PUT /admin/produkty/{id}` pozwala zmienić `typID` produktu, który ma już specyfikację. Stara specyfikacja zostaje wtedy w tabeli poprzedniego typu i trzeba ją poprawić ręcznie.
