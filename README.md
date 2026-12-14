@@ -70,7 +70,7 @@ Następnie wykonaj kroki 1–3. Samo ponowne uruchomienie `schema.sql` nie wysta
 
 ### Konta testowe
 
-Poniżej fragment danych testowych z tabeli `Uzytkownik`, które pozwalają przetestować logowanie i role. Pełny zestaw danych testowych zostanie wygenerowany zgodnie z wymaganiami etapu 2, więc lista kont może się zmienić.
+Poniżej fragment danych testowych z tabeli `Uzytkownik`, które pozwalają przetestować logowanie i role. 
 
 Wszystkie konta mają hasło `Haslo1234`. Skróty haseł w `seed.sql` wygenerowano skryptem `database/skrypt_do_szyfrowania_hasel.py` (bcrypt). Przy dodawaniu nowych kont testowych uruchom go ponownie z odpowiednią liczbą w `range(...)`.
 
@@ -132,8 +132,42 @@ FastAPI automatycznie generuje dokumentację wszystkich endpointów:
 
 Dokumentacja jest dostępna tylko wtedy, gdy serwer jest uruchomiony.
 
-## 5. Uproszczenia przyjęte w projekcie
+## 5. Konwencje API
+
+### Kody odpowiedzi
+
+| Kod | Znaczenie | Przykład |
+|---|---|---|
+| 200 | operacja udana | lista produktów, złożone zamówienie |
+| 400 | błędne dane w żądaniu | `cena_min` większa niż `cena_max`, pusty koszyk, hasło dłuższe niż 72 bajty |
+| 401 | nieudane logowanie lub nieznany użytkownik w panelu administratora | błędne hasło |
+| 403 | brak uprawnień lub konto dezaktywowane | klient w panelu administratora, opinia bez zakupu |
+| 404 | zasób nie istnieje | nieznany produkt, zestaw lub zamówienie |
+| 409 | konflikt ze stanem danych | zajęty e-mail, brak towaru, niezgodny zestaw, niedozwolona zmiana statusu |
+| 422 | walidacja typów i zakresów (Pydantic) | `strona=0`, ocena spoza 1–5, ujemna cena |
+
+### Stronicowanie
+
+`GET /produkty` zwraca wyniki po 20 na stronę. Numer strony podaje się parametrem `strona` (od 1), np. `/produkty?strona=2`.
+
+### Statusy zamówienia
+
+```
+koszyk ──(złożenie)──→ nowe ──→ opłacone ──→ wysłane ──→ dostarczone
+                         │          │
+                         └──────────┴──→ anulowane
+```
+
+- Status zmienia się tylko do przodu, przeskoki są dozwolone (np. `nowe → wysłane`).
+- Anulować można tylko zamówienie przed wysyłką. Anulowanie zwraca sztuki na stan magazynowy.
+- `dostarczone` i `anulowane` są statusami końcowymi.
+
+## 6. Uproszczenia przyjęte w projekcie
 
 - **Identyfikacja użytkownika:** endpointy przyjmują `uzytkownikID` w adresie (np. `/koszyk/1`) lub w parametrze (np. `?uzytkownikID=4` w panelu administratora). Logowanie sprawdza hasło i zwraca ID oraz rolę, ale kolejne żądania nie są zabezpieczone tokenem.
+- **Wylogowanie:** backend nie przechowuje sesji, więc wylogowanie polega na usunięciu `uzytkownikID` po stronie frontendu. Osobny endpoint nie jest potrzebny.
 - **HTTP zamiast HTTPS:** aplikacja działa lokalnie. Przy wdrożeniu na serwer wymagany jest HTTPS, bo hasła przy logowaniu są przesyłane w treści żądania.
 - **CORS:** backend dopuszcza żądania z frontendu pod adresem `http://localhost:5173` (domyślny port Vite).
+- **Zestawy (WF.40):** zapisane zestawy można przeglądać po tokenie i dodawać do koszyka. Edycja i usuwanie zestawów nie zostały zrealizowane (priorytet „Could”).
+- **Powiadomienia i kody rabatowe (WB.10, WB.11):** poza zakresem, bo wymagają nowych tabel.
+- **Zmiana typu produktu:** `PUT /admin/produkty/{id}` pozwala zmienić `typID` produktu, który ma już specyfikację. Stara specyfikacja zostaje wtedy w tabeli poprzedniego typu i trzeba ją poprawić ręcznie.
