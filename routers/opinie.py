@@ -19,7 +19,7 @@ def opinie_produktu(produktID: int):
 
     polaczenie = get_connection()
     kursor = polaczenie.cursor(dictionary=True)
-
+    
     kursor.execute("SELECT produktID FROM Produkt WHERE produktID = %s", (produktID,))
     if kursor.fetchone() is None:
         kursor.close()
@@ -53,11 +53,30 @@ def opinie_produktu(produktID: int):
 
 @router.post("", summary="Dodaj opinię o produkcie")
 def dodaj_opinie(dane: DodajOpinie):
-    """Dodaje opinię (1-5) i tekst (max 500 znaków). Zwraca 404, gdy produkt nie istnieje, 403, gdy klient nie kupił produktu, oraz 409, gdy wystawił już opinię."""
+    """Dodaje opinię (1-5) i tekst (max 500 znaków). Zwraca 404, gdy produkt nie istnieje, gdy użytkownik nie istnieje, 403, gdy klient nie kupił produktu i gdy konto jest dezaktywowane, oraz 409, gdy wystawił już opinię."""
 
     polaczenie = get_connection()
     kursor = polaczenie.cursor(dictionary=True)
 
+    # 0. Sprawdzenie, czy użytkownik istnieje i jest aktywny
+    kursor.execute("""
+        SELECT is_active
+        FROM Uzytkownik
+        WHERE uzytkownikID = %s
+    """,(dane.uzytkownikID,))
+
+    konto = kursor.fetchone()
+
+    if konto is None:
+        kursor.close()
+        polaczenie.close()
+        raise HTTPException(status_code=404, detail="Nie znaleziono użytkownika")
+
+    if not konto["is_active"]:
+        kursor.close()
+        polaczenie.close()
+        raise HTTPException(status_code=403, detail="Konto jest dezaktywowane")
+    
     # 1. Sprawdzenie, czy produkt istnieje
     kursor.execute("SELECT produktID FROM Produkt WHERE produktID = %s", (dane.produktID,))
     if kursor.fetchone() is None:

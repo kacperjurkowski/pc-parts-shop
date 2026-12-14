@@ -21,8 +21,11 @@ class Logowanie(BaseModel):
 # --- endpointy ---
 @router.post("/rejestracja", summary="Zarejestruj użytkownika")
 def rejestracja(dane: Rejestracja):
-    """Zakłada konto użytkownika. Hasło zapisuje wyłącznie jako skrót bcrypt, a rola jest zawsze 'klient'. Zwraca 409, gdy konto z tym adresem e-mail już istnieje."""
+    """Zakłada konto użytkownika. Hasło zapisuje wyłącznie jako skrót bcrypt, a rola jest zawsze 'klient'. Zwraca 409, gdy konto z tym adresem e-mail już istnieje. Zwraca 400, gdy hasło ma więcej niż 72 bajty."""
 
+    if len(dane.haslo.encode("utf-8")) > 72:
+        raise HTTPException(status_code=400, detail="Hasło jest za długie")
+    
     haslo_hash = bcrypt.hashpw(dane.haslo.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")        #bcrypt działa na bajtach. Wyniki z powrotem na tekst
 
     polaczenie = get_connection()
@@ -48,6 +51,9 @@ def rejestracja(dane: Rejestracja):
 def logowanie(dane: Logowanie):
     """Sprawdza e-mail i hasło (bcrypt) i zwraca ID oraz rolę użytkownika. Zwraca 401 i ten sam komunikat przy błędnym e-mailu lub haśle i 403, gdy konto jest dezaktywowane."""
 
+    if len(dane.haslo.encode("utf-8")) > 72:
+        raise HTTPException(status_code=401, detail="Nieprawidłowy e-mail lub hasło")
+    
     polaczenie = get_connection()
     kursor = polaczenie.cursor(dictionary=True)
 

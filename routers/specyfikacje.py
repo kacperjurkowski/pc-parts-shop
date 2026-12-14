@@ -56,7 +56,7 @@ def _sprawdz_produkt_i_typ(kursor, produktID: int, oczekiwany_typ: str):
 # --- endpoint odczytu ---
 @router.get("/{produktID}", summary="Pobierz specyfikację techniczną produktu")
 def pobierz_specyfikacje(produktID: int):
-    """Zwraca dane techniczne produktu z odpowiedniej tabeli specyfikacji w zależności od jego typu. Zwraca 404, gdy produkt lub specyfikacja nie istnieje."""
+    """Zwraca dane techniczne produktu z odpowiedniej tabeli specyfikacji w zależności od jego typu. Zwraca 404, gdy produkt nie istnieje, został wycofany lub nie ma specyfikacji."""
 
     tabele = {
         "Procesor":        "SpecyfikacjaProcesor",
@@ -74,7 +74,7 @@ def pobierz_specyfikacje(produktID: int):
         SELECT p.produktID, p.nazwa, t.rodzaj AS typ
         FROM Produkt p
         JOIN Typ t ON t.typID = p.typID
-        WHERE p.produktID = %s
+        WHERE p.produktID = %s AND p.is_active = TRUE
     """, (produktID,))
     produkt = kursor.fetchone()
 

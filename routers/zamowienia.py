@@ -10,14 +10,34 @@ router = APIRouter(prefix="/zamowienia", tags=["Zamówienia"])
 class ZmienStatus(BaseModel):
     status: Literal["nowe", "opłacone", "wysłane", "dostarczone", "anulowane"]      #Literal dopuszcza tylko wymienione wartości
 
+KOLEJNOSC_STATUSOW = ["nowe", "opłacone", "wysłane", "dostarczone"]
+
 # --- endpointy ---
 @router.post("/{uzytkownikID}", summary="Złóż zamówienie z koszyka")
 def skladanie_zamowienia(uzytkownikID: int):
-    """Zamienia koszyk użytkownika w zamówienie: zmniejsza stany magazynowe, zapisuje ceny z chwili zakupu i ustawia status 'nowe' z datą złożenia. Zwraca 400, gdy koszyk jest pusty, i 409 z nazwą produktu, gdy produkt został wycofany z oferty lub brakuje towaru."""
+    """Zamienia koszyk użytkownika w zamówienie: zmniejsza stany magazynowe, zapisuje ceny z chwili zakupu i ustawia status 'nowe' z datą złożenia. Zwraca 400, gdy koszyk jest pusty, i 409 z nazwą produktu, gdy produkt został wycofany z oferty lub brakuje towaru. Zwraca 404, gdy użytkownik nie istnieje, i 403, gdy konto jest dezaktywowane."""
 
     polaczenie = get_connection()
     kursor = polaczenie.cursor(dictionary=True)
+        
+    kursor.execute("""
+        SELECT is_active
+        FROM Uzytkownik
+        WHERE uzytkownikID = %s
+    """,(uzytkownikID,))
 
+    konto = kursor.fetchone()
+
+    if konto is None:
+        kursor.close()
+        polaczenie.close()
+        raise HTTPException(status_code=404, detail="Nie znaleziono użytkownika")
+
+    if not konto["is_active"]:
+        kursor.close()
+        polaczenie.close()
+        raise HTTPException(status_code=403, detail="Konto jest dezaktywowane")
+    
     kursor.execute("""
     SELECT z.zamowienieID, pz.produktID, pz.ilosc, p.nazwa, p.is_active
     FROM Zamowienie z
@@ -143,6 +163,18 @@ def zmiana_statusu(zamowienieID: int, uzytkownikID: int, dane: ZmienStatus):
         kursor.close()
         polaczenie.close()
         raise HTTPException(status_code=409, detail=f"Zamówienie jest już {zamowienie['status']}, nie można zmienić statusu")
+
+    obecny = zamowienie["status"]
+
+    if dane.status == "anulowane":
+        if obecny == "wysłane":
+            kursor.close()
+            polaczenie.close()
+            raise HTTPException(status_code=409, detail="Nie można anulować wysłanego zamówienia")
+    elif KOLEJNOSC_STATUSOW.index(dane.status) <= KOLEJNOSC_STATUSOW.index(obecny):
+        kursor.close()
+        polaczenie.close()
+        raise HTTPException(status_code=409, detail=f"Nie można zmienić statusu z '{obecny}' na '{dane.status}'")
 
     if dane.status == "anulowane":
         kursor.execute("""

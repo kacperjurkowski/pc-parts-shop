@@ -17,7 +17,7 @@ class NowaKonfiguracja(BaseModel):
 
 @router.post("/sprawdz-zgodnosc", summary="Sprawdź zgodność wybranych podzespołów")
 def sprawdz_zgodnosc(dane: NowaKonfiguracja):
-    """Sprawdza kompatybilność wybranych części (socket CPU, typ RAM, interfejs dysku, moc zasilacza) na podstawie tabel specyfikacji."""
+    """Sprawdza zgodność wybranych podzespołów bez zapisywania zestawu: socket procesora i płyty głównej, typ RAM względem płyty i procesora, obsługę dysków M.2 NVMe oraz moc zasilacza (TDP procesora i karty graficznej + 100 W). Zestaw może mieć najwyżej jeden procesor, płytę główną, kartę graficzną i zasilacz. Zwraca wynik zgodny, listę problemów i ostrzeżeń. Zwraca 400, gdy produkt powtarza się w zestawie, i 404, gdy któryś produkt nie istnieje."""
 
     idki = [pozycja.produktID for pozycja in dane.pozycje]
     if len(idki) != len(set(idki)):
@@ -307,7 +307,7 @@ def _ocen_zgodnosc_produktow(kursor, produkt_ids: list[int]):
 
 @router.get("/token/{token}/zgodnosc", summary="Sprawdź zgodność zapisanego zestawu po tokenie")
 def sprawdz_zgodnosc_po_tokenie(token: str):
-    """Pobiera podzespoły przypisane do zestawu o podanym tokenie i weryfikuje ich kompatybilność."""
+    """Sprawdza zgodność zapisanego zestawu o podanym tokenie według tych samych reguł co POST /konfiguracje/sprawdz-zgodnosc. Nie wymaga logowania. Token rozróżnia wielkość liter. Zwraca 404, gdy zestaw nie istnieje."""
 
     polaczenie = get_connection()
     kursor = polaczenie.cursor(dictionary=True)

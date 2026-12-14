@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field  
 from decimal import Decimal
 from mysql.connector import IntegrityError
@@ -46,8 +46,8 @@ def sprawdz_administratora(uzytkownikID: int):
 
 # --- endpointy ---
 @router.get("/produkty/niski-stan", summary="Produkty z niskim stanem magazynowym")
-def niski_stan(uzytkownikID: int, prog: int=5):
-    """Zwraca aktywne produkty, których dostępność jest mniejsza niż prog (domyślnie 5), od najmniejszego stanu. Wycofane produkty są pomijane. Gdy wszystkich produktów jest dość, zwraca pustą listę. Wymaga roli administratora, zwraca 403 dla klienta i 401 dla nieznanego użytkownika."""
+def niski_stan(uzytkownikID: int, prog: int = Query(default=5, ge=0)):
+    """Zwraca aktywne produkty, których dostępność jest mniejsza niż prog (domyślnie 5), od najmniejszego stanu. Wycofane produkty są pomijane. Gdy wszystkich produktów jest dość, zwraca pustą listę. Zwraca 422, gdy prog jest ujemny. Wymaga roli administratora, zwraca 403 dla klienta i 401 dla nieznanego użytkownika."""
 
     sprawdz_administratora(uzytkownikID)
     polaczenie = get_connection()
