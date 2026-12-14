@@ -140,7 +140,7 @@ def szczegoly_zamowienia(uzytkownikID: int, zamowienieID: int):
 
 @router.put("/{zamowienieID}/status", summary="Zmień status zamówienia")
 def zmiana_statusu(zamowienieID: int, uzytkownikID: int, dane: ZmienStatus):
-    """Zmienia status złożonego zamówienia przez procedurę zmien_status_zamowienia. Przy anulowaniu zwraca zamówione sztuki na stan magazynowy. Zwraca 404, gdy zamówienie nie istnieje lub jest koszykiem, i 409, gdy zamówienie jest już dostarczone albo anulowane. Wymaga roli administratora, zwraca 403 dla klienta i 401 dla nieznanego użytkownika."""
+    """Zmienia status złożonego zamówienia przez procedurę zmien_status_zamowienia. Status może zmieniać się tylko do przodu (nowe -> opłacone -> wysłane -> dostarczone), a anulować można tylko zamówienie przed wysyłką. Przy anulowaniu zwraca zamówione sztuki na stan magazynowy. Zwraca 404, gdy zamówienie nie istnieje lub jest koszykiem. Zwraca 409, gdy zamówienie jest już dostarczone albo anulowane, przy próbie cofnięcia statusu, ustawienia tego samego statusu albo anulowania wysłanego zamówienia. Wymaga roli administratora, zwraca 403 dla klienta i 401 dla nieznanego użytkownika."""
     
     sprawdz_administratora(uzytkownikID)
     polaczenie = get_connection()
