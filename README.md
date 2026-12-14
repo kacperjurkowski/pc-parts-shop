@@ -21,6 +21,8 @@ pc-parts-shop/
 │   ├── konfiguracje.py
 │   ├── specyfikacje.py
 │   └── opinie.py
+├── docs/
+│   └── openapi.json                           – dokumentacja API w standardzie OpenAPI
 ├── main.py
 ├── db.py
 ├── test_connection.py
